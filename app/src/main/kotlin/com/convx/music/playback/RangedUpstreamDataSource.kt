@@ -8,6 +8,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import java.io.IOException
+import java.io.EOFException
 
 @UnstableApi
 class RangedUpstreamDataSource(
@@ -60,6 +61,7 @@ class RangedUpstreamDataSource(
         val read = requireNotNull(upstream).read(buffer, offset, wanted)
         if (read == C.RESULT_END_OF_INPUT) {
             closeUpstream()
+            if (!passthrough && chunkRemaining > 0 || remaining > 0) throw EOFException("Incomplete audio transfer at $position")
             remaining = 0
         } else if (read > 0) {
             position += read
@@ -95,14 +97,18 @@ class RangedUpstreamDataSource(
         val length = try {
             openChild(wanted)
         } catch (error: HttpDataSource.InvalidResponseCodeException) {
-            if (error.responseCode != 416 || position == requireNotNull(spec).position) throw error
+            val total = error.headerFields.entries.firstOrNull { it.key.equals("Content-Range", ignoreCase = true) }?.value?.firstOrNull()?.substringAfterLast('/')?.trim()?.toLongOrNull()
+            if (error.responseCode != 416 || total != position || remaining > 0) throw error
             remaining = 0
             return false
         }
         chunkRemaining = if (length == C.LENGTH_UNSET.toLong()) wanted else minOf(wanted, length)
-        if (chunkRemaining < wanted) {
-            remaining = if (remaining == C.LENGTH_UNSET.toLong()) chunkRemaining else minOf(remaining, chunkRemaining)
+        upstream?.contentRangeLength()?.let { total ->
+            val available = (total - position).coerceAtLeast(0L)
+            remaining = if (remaining == C.LENGTH_UNSET.toLong()) available else minOf(remaining, available)
+            chunkRemaining = minOf(chunkRemaining, available)
         }
+        if (chunkRemaining == 0L && remaining != 0L) throw EOFException("Empty audio range at $position")
         return chunkRemaining > 0
     }
 
