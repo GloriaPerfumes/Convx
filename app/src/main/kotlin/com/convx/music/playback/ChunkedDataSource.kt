@@ -6,6 +6,7 @@
 package com.convx.music.playback
 
 import android.net.Uri
+import java.io.EOFException
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
@@ -40,11 +41,10 @@ class ChunkedDataSource(private val upstream: DataSource) : DataSource {
         }
         position = dataSpec.position
         remaining = dataSpec.length
-        val first = openPiece()
+        openPiece()
         val total = upstream.contentRangeLength()
         val available = when {
             total != null -> (total - dataSpec.position).coerceAtLeast(0L)
-            first < CHUNK_BYTES -> first
             else -> C.LENGTH_UNSET.toLong()
         }
         if (available != C.LENGTH_UNSET.toLong()) {
@@ -58,7 +58,13 @@ class ChunkedDataSource(private val upstream: DataSource) : DataSource {
         val piece = requireNotNull(spec).buildUpon().setPosition(position).setLength(wanted).build()
         opened = true
         val length = upstream.open(piece)
-        pieceLeft = if (length == C.LENGTH_UNSET.toLong()) wanted else length
+        pieceLeft = if (length == C.LENGTH_UNSET.toLong()) wanted else minOf(wanted, length)
+        upstream.contentRangeLength()?.let { total ->
+            val available = (total - position).coerceAtLeast(0L)
+            remaining = if (remaining == C.LENGTH_UNSET.toLong()) available else minOf(remaining, available)
+            pieceLeft = minOf(pieceLeft, available)
+        }
+        if (pieceLeft == 0L && remaining != 0L) throw EOFException("Empty audio range at $position")
         return pieceLeft
     }
 
@@ -71,14 +77,15 @@ class ChunkedDataSource(private val upstream: DataSource) : DataSource {
                 val next = try {
                     openPiece()
                 } catch (e: HttpDataSource.InvalidResponseCodeException) {
-                    if (e.responseCode == 416) return C.RESULT_END_OF_INPUT
+                    val total = e.headerFields.entries.firstOrNull { it.key.equals("Content-Range", ignoreCase = true) }?.value?.firstOrNull()?.substringAfterLast('/')?.trim()?.toLongOrNull()
+                    if (e.responseCode == 416 && total == position && remaining <= 0) return C.RESULT_END_OF_INPUT
                     throw e
                 }
                 if (next == 0L) return C.RESULT_END_OF_INPUT
             }
             val read = upstream.read(buffer, offset, minOf(length.toLong(), pieceLeft).toInt())
             if (read == C.RESULT_END_OF_INPUT) {
-                if (pieceLeft > 0) return C.RESULT_END_OF_INPUT
+                if (pieceLeft > 0) throw EOFException("Incomplete audio range at $position")
                 upstream.close()
                 opened = false
                 continue
