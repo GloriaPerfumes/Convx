@@ -147,11 +147,20 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            val locale = dataStore[AppLanguageKey]
-                ?.takeUnless { it == SYSTEM_DEFAULT }
+            val initialLanguage = dataStore[AppLanguageKey] ?: SYSTEM_DEFAULT
+            val locale = initialLanguage
+                .takeUnless { it == SYSTEM_DEFAULT }
                 ?.let { Locale.forLanguageTag(it) }
                 ?: Locale.getDefault()
             setAppLocale(this, locale)
+            lifecycleScope.launch {
+                dataStore.data
+                    .map { it[AppLanguageKey] ?: SYSTEM_DEFAULT }
+                    .distinctUntilChanged()
+                    .collectLatest { language ->
+                        if (language != initialLanguage) recreate()
+                    }
+            }
         }
 
         lifecycleScope.launch {

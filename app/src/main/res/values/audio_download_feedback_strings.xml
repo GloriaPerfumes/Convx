@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_download_not_permitted">The provider did not authorize this download.</string>
+    <string name="audio_download_unavailable">This audio is unavailable from its provider.</string>
+    <string name="audio_download_incomplete">The audio transfer ended before it was complete. Try again if the file is available.</string>
+    <string name="audio_download_rate_limited">The server is receiving too many requests. Wait before trying again.</string>
+    <string name="audio_download_server_error">The audio server is temporarily unavailable.</string>
+    <string name="audio_download_permission_error">Required permission is missing. Check the app permissions.</string>
+    <string name="audio_download_network_error">Network connection failed. Check your connection and try again.</string>
+    <string name="audio_download_io_error">Could not read or save the audio. Check your connection and free storage.</string>
+    <string name="audio_download_generic_error">Could not download the audio. Check the source and try again.</string>
+</resources>

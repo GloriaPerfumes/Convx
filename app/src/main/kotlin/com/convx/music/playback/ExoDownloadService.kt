@@ -87,12 +87,13 @@ class ExoDownloadService : DownloadService(
         ) {
             if (download.state == Download.STATE_FAILED) {
                 val title = Util.fromUtf8Bytes(download.request.data)
-                val reason = finalException?.message?.takeIf { it.isNotBlank() }
+                // Do not display raw exceptions, which may include private URLs or tokens.
+                val reason = context.getString(downloadFailureMessageId(finalException))
                 val notification = notificationHelper.buildDownloadFailedNotification(
                     context,
                     R.drawable.error,
                     null,
-                    if (reason != null) "$title — $reason" else title
+                    if (title.isNotBlank()) "$title — $reason" else reason
                 )
                 NotificationUtil.setNotification(context, nextNotificationId++, notification)
             }
