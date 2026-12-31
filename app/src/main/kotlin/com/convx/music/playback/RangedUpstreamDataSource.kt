@@ -35,7 +35,11 @@ class RangedUpstreamDataSource(
         position = dataSpec.position
         passthrough = !dataSpec.uri.isGoogleVideoUrl()
         val length = if (passthrough) {
-            openChild(dataSpec.length)
+            val childLength = openChild(dataSpec.length)
+            // Whole-file requests may not specify a length, but the upstream can
+            // report one. Keep that bound so a premature EOF cannot look like success.
+            remaining = expectedTransferLength(dataSpec.length, childLength)
+            childLength
         } else {
             openNextChunk()
             val available = upstream?.contentRangeLength()?.let { (it - position).coerceAtLeast(0L) }
@@ -61,7 +65,7 @@ class RangedUpstreamDataSource(
         val read = requireNotNull(upstream).read(buffer, offset, wanted)
         if (read == C.RESULT_END_OF_INPUT) {
             closeUpstream()
-            if (!passthrough && chunkRemaining > 0 || remaining > 0) throw EOFException("Incomplete audio transfer at $position")
+            if ((!passthrough && chunkRemaining > 0) || remaining > 0) throw EOFException("Incomplete audio transfer at $position")
             remaining = 0
         } else if (read > 0) {
             position += read
@@ -138,3 +142,7 @@ class RangedUpstreamDataSource(
         private const val DEFAULT_CHUNK_SIZE = 2L * 1024 * 1024
     }
 }
+
+/** Preserve an explicit request length; otherwise honor a known upstream length. */
+internal fun expectedTransferLength(requested: Long, reported: Long): Long =
+    if (requested == C.LENGTH_UNSET.toLong()) reported else requested

@@ -245,7 +245,7 @@ class DownloadUtil(
             } else {
                 SongEntity(
                     id = mediaId,
-                    title = playbackData.videoDetails?.title ?: "Unknown",
+                    title = playbackData.videoDetails?.title ?: appContext.getString(com.convx.music.R.string.unknown),
                     duration = playbackData.videoDetails?.lengthSeconds?.toIntOrNull() ?: 0,
                     thumbnailUrl = thumbnailUrl,
                     isDownloaded = false,
