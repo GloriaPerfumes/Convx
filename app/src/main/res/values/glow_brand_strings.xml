@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glow_upstream_credit">Personal edition based on Convx, by Cosmic Taser and its open-source contributors.</string>
+    <string name="glow_join_our">Join our</string>
+    <string name="glow_community">Community</string>
+    <string name="glow_star_github">View source on GitHub</string>
+    <string name="glow_star_description">Explore the source of this personalized edition.</string>
+    <string name="glow_join_discord">Join Discord</string>
+    <string name="glow_discord_description">Follow the original project and chat with the community.</string>
+</resources>

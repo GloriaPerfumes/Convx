@@ -491,12 +491,12 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                     Spacer(modifier = Modifier.height(80.dp))
 
                     Text(
-                        text = "Join our",
+                        text = stringResource(com.convx.music.R.string.glow_join_our),
                         style = thinHeaderStyle,
                         color = AppTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Community",
+                        text = stringResource(com.convx.music.R.string.glow_community),
                         fontFamily = GoogleSansFlex,
                         fontWeight = FontWeight.Bold,
                         fontSize = 48.sp,
@@ -507,7 +507,7 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "Convx is open-source and depends on community support to grow. Your help makes a difference!",
+                        text = stringResource(com.convx.music.R.string.glow_upstream_credit),
                         style = AppTheme.typography.bodyLarge.copy(
                             fontFamily = GoogleSansFlex
                         ),
@@ -525,14 +525,14 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                             icon = rememberVectorPainter(Icons.Rounded.Star),
                             iconColor = Color(0xFFfff1a8),
                             iconTint = Color(0xFF8d6e00),
-                            title = "Star on GitHub",
-                            description = "Help us reach more people by starring our repository.",
+                            title = stringResource(com.convx.music.R.string.glow_star_github),
+                            description = stringResource(com.convx.music.R.string.glow_star_description),
                             shape = topCardShape,
                             control = {
                                 SymbolIcon(symbol = sf("chevron.right"), contentDescription = null, tint = AppTheme.colorScheme.onSurfaceVariant)
                             },
                             onClick = {
-                                uriHandler.safeOpenUri(context, "https://github.com/cosmictaserdev-creator/Convx")
+                                uriHandler.safeOpenUri(context, "https://github.com/GloriaPerfumes/Convx/tree/glow-rebranding")
                             }
                         )
 
@@ -542,8 +542,8 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                             icon = rememberVectorPainter(SfSymbols.Monochrome.SFEllipsisBubble),
                             iconColor = Color(0xFF67d4ff),
                             iconTint = Color(0xFF004e5d),
-                            title = "Join Discord",
-                            description = "Get the latest updates and chat with the community.",
+                            title = stringResource(com.convx.music.R.string.glow_join_discord),
+                            description = stringResource(com.convx.music.R.string.glow_discord_description),
                             shape = bottomCardShape,
                             control = {
                                 SymbolIcon(symbol = sf("chevron.right"), contentDescription = null, tint = AppTheme.colorScheme.onSurfaceVariant)

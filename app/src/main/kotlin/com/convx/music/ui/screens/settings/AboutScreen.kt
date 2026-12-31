@@ -124,6 +124,7 @@ fun AboutScreen(
                 color = AppTheme.colorScheme.onSurface
             )
 
+            Text(stringResource(R.string.glow_upstream_credit), style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
@@ -140,8 +141,8 @@ fun AboutScreen(
                 Image(
                     painter = painterResource(R.drawable.convx_logo),
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(AppTheme.colorScheme.primary)
+                    modifier = Modifier.size(36.dp),
+                    colorFilter = ColorFilter.tint(AppTheme.colorScheme.onSurface)
                 )
 
                 Text(
@@ -176,7 +177,7 @@ fun AboutScreen(
                     icon = rememberVectorPainter(SfSymbols.Monochrome.SFChevronLeftForwardslashChevronRight),
                     title = { Text(stringResource(R.string.github_repository)) },
                     description = { Text(stringResource(R.string.view_source_code)) },
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/cosmictaserdev-creator/Convx") }
+                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/GloriaPerfumes/Convx/tree/glow-rebranding") }
                 ),
                 IosSettingsItem(
                     icon = rememberVectorPainter(SfSymbols.Monochrome.SFEllipsisBubble),

@@ -20,7 +20,7 @@
     <string name="installing_system_update">Instalando actualización\ndel sistema…</string>
     <string name="making_update_ready">Preparando actualización; puede tardar un momento</string>
     <string name="your_app_getting_better">Tu app sigue mejorando…</string>
-    <string name="update_includes_features">Esta actualización incluye nuevas funciones y las últimas novedades de Convx %1$s, para que tu app sea aún más útil. Más información en %2$s.</string>
+    <string name="update_includes_features">Esta actualización incluye nuevas funciones y las últimas novedades de Glow %1$s, para que tu app sea aún más útil. Más información en %2$s.</string>
     <string name="whats_new">¿Qué hay de nuevo?</string>
     <string name="update_available">Actualizar</string>
     <string name="checking_for_updates">Buscando actualizaciones…</string>
@@ -35,7 +35,7 @@
     <string name="mobile_network_warning">Descargar actualizaciones mediante una red móvil o en roaming puede generar cargos adicionales.</string>
     <string name="update_size">Tamaño de la actualización: %1$s MB</string>
     <string name="check_internet_connection">Revisa tu conexión a Internet e intenta otra vez.</string>
-    <string name="convx_version">Versión CONVX %1$s</string>
+    <string name="convx_version">Versión GLOW %1$s</string>
     <string name="last_checked">Última comprobación: %1$s</string>
     <string name="install">Instalar</string>
     <string name="check_for_update">Buscar actualización</string>
@@ -46,12 +46,12 @@
     <string name="app_updates_subtitle">Actualizaciones de la app</string>
     <string name="app_update_uptodate">Actualizada</string>
     <string name="auto_update_check">Búsqueda automática de actualizaciones</string>
-    <string name="auto_update_check_subtitle">Busca actualizaciones al abrir Convx</string>
+    <string name="auto_update_check_subtitle">Busca actualizaciones al abrir Glow</string>
     <string name="update_notifications">Habilitar las notificaciones de actualización</string>
     <string name="update_notifications_subtitle">Muestra una notificación cuando haya una nueva actualización</string>
     <string name="settings_check_updates_title">Buscar actualizaciones</string>
     <string name="later">Después</string>
-    <string name="convx_title">CONVX</string>
+    <string name="convx_title">GLOW</string>
     <string name="developer_section">DESARROLLADOR</string>
     <string name="collaborator_section">COLABORADOR</string>
     <string name="app_info_section">INFORMACIÓN DE LA APP</string>
