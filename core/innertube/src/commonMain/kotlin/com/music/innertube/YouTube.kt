@@ -144,6 +144,9 @@ open class YouTubeRepository(
     override suspend fun home(continuation: String?, params: String?, browseId: String): Result<HomePage> =
         HomeMapper.home(innerTube, continuation, params, browseId)
 
+    suspend fun nextHomePage(continuation: String, publicOnly: Boolean): Result<HomePage> =
+        HomeMapper.homeContinuation(innerTube, continuation, publicOnly)
+
     override suspend fun explore(): Result<ExplorePage> =
         HomeMapper.explore(innerTube)
 

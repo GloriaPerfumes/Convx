@@ -3,6 +3,7 @@ package com.music.innertube.mappers
 import com.music.innertube.InnerTube
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.GridRenderer
+import com.music.innertube.models.SectionListRenderer
 import com.music.innertube.models.MusicCarouselShelfRenderer
 import com.music.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.music.innertube.models.getContinuation
@@ -16,27 +17,35 @@ import com.music.innertube.pages.RelatedPage
 import io.ktor.client.call.body
 
 internal object HomeMapper {
-    /** Uses the requested browse shelf and follows that shelf's continuation. */
-    suspend fun home(innerTube: InnerTube, continuation: String?, params: String?, browseId: String): Result<HomePage> = runCatching {
-        if (continuation != null) {
-            return@runCatching homeContinuation(innerTube, continuation).getOrThrow()
-        }
-
-        val response = innerTube.browse(WEB_REMIX, browseId = browseId, params = params).body<BrowseResponse>()
-        val continuation = response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()
-            ?.tabRenderer?.content?.sectionListRenderer?.continuations?.getContinuation()
-        val sectionListRender = response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()
-            ?.tabRenderer?.content?.sectionListRenderer
-        // Empty or guest feeds may omit sections; return a valid empty page.
-        val sections = sectionListRender?.contents.orEmpty()
-            .mapNotNull(HomePage.Section::fromSectionListContent)
-        val chips = sectionListRender?.header?.chipCloudRenderer?.chips?.mapNotNull { HomePage.Chip.fromChipCloudChipRenderer(it) }
-        HomePage(chips, sections, continuation, response.background?.musicThumbnailRenderer?.getThumbnailUrl())
+    // Some accounts receive the populated tab after a placeholder, or a
+    // two-column layout instead of the first single-column tab.
+    internal fun BrowseResponse.discoveryShelf(): SectionListRenderer? {
+        val page = contents ?: return null
+        val shelves = page.singleColumnBrowseResultsRenderer?.tabs.orEmpty()
+            .mapNotNull { it.tabRenderer.content?.sectionListRenderer } +
+            listOfNotNull(page.sectionListRenderer) +
+            page.twoColumnBrowseResultsRenderer?.tabs.orEmpty()
+                .mapNotNull { it?.tabRenderer?.content?.sectionListRenderer } +
+            listOfNotNull(page.twoColumnBrowseResultsRenderer?.secondaryContents?.sectionListRenderer)
+        return shelves.firstOrNull { !it.contents.isNullOrEmpty() } ?: shelves.firstOrNull()
     }
 
-    private suspend fun homeContinuation(innerTube: InnerTube, continuation: String): Result<HomePage> = runCatching {
-        val response =
-            innerTube.browse(WEB_REMIX, continuation = continuation).body<BrowseResponse>()
+    suspend fun home(innerTube: InnerTube, continuation: String?, params: String?, browseId: String): Result<HomePage> {
+        if (continuation != null) return homeContinuation(innerTube, continuation)
+        return innerTube.discovery<HomePage>(browseId, { page -> page.sections.any { it.items.isNotEmpty() } }) { publicOnly ->
+            val response = innerTube.browse(WEB_REMIX, browseId = browseId, params = params, publicOnly = publicOnly)
+                .body<BrowseResponse>()
+            val sectionListRender = response.discoveryShelf()
+            val next = sectionListRender?.continuations?.getContinuation()
+            val sections = sectionListRender?.contents.orEmpty()
+                .mapNotNull(HomePage.Section::fromSectionListContent)
+            val chips = sectionListRender?.header?.chipCloudRenderer?.chips?.mapNotNull { HomePage.Chip.fromChipCloudChipRenderer(it) }
+            HomePage(chips, sections, next, response.background?.musicThumbnailRenderer?.getThumbnailUrl(), publicOnly)
+        }
+    }
+
+    suspend fun homeContinuation(innerTube: InnerTube, continuation: String, publicOnly: Boolean = false): Result<HomePage> = runCatching {
+        val response = innerTube.browse(WEB_REMIX, continuation = continuation, publicOnly = publicOnly).body<BrowseResponse>()
         val continuation =
             response.continuationContents?.sectionListContinuation?.continuations?.getContinuation()
         HomePage(
@@ -44,19 +53,23 @@ internal object HomeMapper {
             response.continuationContents?.sectionListContinuation?.contents
                 ?.mapNotNull(HomePage.Section::fromSectionListContent)
                 .orEmpty(),
-            continuation
+            continuation,
+            publicOnly = publicOnly,
         )
     }
 
-    suspend fun explore(innerTube: InnerTube): Result<ExplorePage> = runCatching {
-        val response = innerTube.browse(WEB_REMIX, browseId = "FEmusic_explore").body<BrowseResponse>()
+    suspend fun explore(innerTube: InnerTube): Result<ExplorePage> = innerTube.discovery<ExplorePage>(
+        "FEmusic_explore", { it.newReleaseAlbums.isNotEmpty() || it.moodAndGenres.isNotEmpty() },
+    ) { publicOnly ->
+        val response = innerTube.browse(WEB_REMIX, browseId = "FEmusic_explore", publicOnly = publicOnly).body<BrowseResponse>()
+        val shelves = response.discoveryShelf()?.contents
         ExplorePage(
-            newReleaseAlbums = response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.find {
+            newReleaseAlbums = shelves?.find {
                 it.musicCarouselShelfRenderer?.header?.musicCarouselShelfBasicHeaderRenderer?.moreContentButton?.buttonRenderer?.navigationEndpoint?.browseEndpoint?.browseId == "FEmusic_new_releases_albums"
             }?.musicCarouselShelfRenderer?.contents
                 ?.mapNotNull { it.musicTwoRowItemRenderer }
                 ?.mapNotNull(NewReleaseAlbumPage::fromMusicTwoRowItemRenderer).orEmpty(),
-            moodAndGenres = response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.find {
+            moodAndGenres = shelves?.find {
                 it.musicCarouselShelfRenderer?.header?.musicCarouselShelfBasicHeaderRenderer?.moreContentButton?.buttonRenderer?.navigationEndpoint?.browseEndpoint?.browseId == "FEmusic_moods_and_genres"
             }?.musicCarouselShelfRenderer?.contents
                 ?.mapNotNull { it.musicNavigationButtonRenderer }
@@ -65,25 +78,31 @@ internal object HomeMapper {
         )
     }
 
-    suspend fun newReleaseAlbums(innerTube: InnerTube): Result<List<AlbumItem>> = runCatching {
-        val response = innerTube.browse(WEB_REMIX, browseId = "FEmusic_new_releases_albums").body<BrowseResponse>()
-        response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.firstOrNull()?.gridRenderer?.items
+    suspend fun newReleaseAlbums(innerTube: InnerTube): Result<List<AlbumItem>> = innerTube.discovery<List<AlbumItem>>(
+        "FEmusic_new_releases_albums", { it.isNotEmpty() },
+    ) { publicOnly ->
+        val response = innerTube.browse(WEB_REMIX, browseId = "FEmusic_new_releases_albums", publicOnly = publicOnly).body<BrowseResponse>()
+        response.discoveryShelf()?.contents?.firstOrNull()?.gridRenderer?.items
             ?.mapNotNull { it.musicTwoRowItemRenderer }
             ?.mapNotNull(NewReleaseAlbumPage::fromMusicTwoRowItemRenderer)
             .orEmpty()
     }
 
-    suspend fun moodAndGenres(innerTube: InnerTube): Result<List<MoodAndGenres>> = runCatching {
-        val response = innerTube.browse(WEB_REMIX, browseId = "FEmusic_moods_and_genres").body<BrowseResponse>()
-        response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents!!
+    suspend fun moodAndGenres(innerTube: InnerTube): Result<List<MoodAndGenres>> = innerTube.discovery<List<MoodAndGenres>>(
+        "FEmusic_moods_and_genres", { sections -> sections.any { it.items.isNotEmpty() } },
+    ) { publicOnly ->
+        val response = innerTube.browse(WEB_REMIX, browseId = "FEmusic_moods_and_genres", publicOnly = publicOnly).body<BrowseResponse>()
+        response.discoveryShelf()?.contents.orEmpty()
             .mapNotNull(MoodAndGenres.Companion::fromSectionListRendererContent)
     }
 
-    suspend fun browse(innerTube: InnerTube, browseId: String, params: String?): Result<BrowseResult> = runCatching {
-        val response = innerTube.browse(WEB_REMIX, browseId = browseId, params = params).body<BrowseResponse>()
+    suspend fun browse(innerTube: InnerTube, browseId: String, params: String?): Result<BrowseResult> = innerTube.discovery<BrowseResult>(
+        browseId, { result -> result.items.any { it.items.isNotEmpty() } },
+    ) { publicOnly ->
+        val response = innerTube.browse(WEB_REMIX, browseId = browseId, params = params, publicOnly = publicOnly).body<BrowseResponse>()
         BrowseResult(
             title = response.header?.musicHeaderRenderer?.title?.runs?.firstOrNull()?.text,
-            items = response.contents?.singleColumnBrowseResultsRenderer?.tabs?.firstOrNull()?.tabRenderer?.content?.sectionListRenderer?.contents?.mapNotNull { content ->
+            items = response.discoveryShelf()?.contents?.mapNotNull { content ->
                 when {
                     content.gridRenderer != null -> {
                         BrowseResult.Item(

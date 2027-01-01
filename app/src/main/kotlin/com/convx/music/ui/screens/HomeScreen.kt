@@ -314,6 +314,7 @@ fun HomeScreen(
     val similarRecommendations = homeState.similarRecommendations
     val accountPlaylists = homeState.accountPlaylists
     val homePage = homeState.homePage
+    val homeLoadFailed by viewModel.homeLoadFailed.collectAsStateWithLifecycle()
     val explorePage = homeState.explorePage
     val dailyDiscover = homeState.dailyDiscover
     val communityPlaylists = homeState.communityPlaylists
@@ -690,6 +691,11 @@ fun HomeScreen(
                             forgottenFavoritesSongMap = forgottenFavoritesSongMap,
                             url = url,
                         )
+                    }
+                    if (homeLoadFailed && homePage == null && !isLoading && pendingChip == null) {
+                        item(key = "retry_home") {
+                            DiscoveryRetry { viewModel.refresh() }
+                        }
                     }
                     // Show this infinite shimmer only during a fetch; a continuation can remain available indefinitely.
                     if (isLoading || pendingChip != null) {

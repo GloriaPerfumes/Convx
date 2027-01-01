@@ -85,11 +85,13 @@ class AppleSearchViewModel : ViewModel() {
     private val pending = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
 
     // IO, not Main: Ktor decodes the response on the calling dispatcher.
-    init {
+    init { refreshCategories() }
+
+    fun refreshCategories() {
+        _categories.value = null
         viewModelScope.launch(Dispatchers.IO) {
-            YouTube.moodAndGenres().onSuccess { sections ->
-                _categories.value = sections.flatMap { it.items }.distinctBy { it.endpoint.browseId + it.endpoint.params }
-            }
+            _categories.value = YouTube.moodAndGenres().getOrNull().orEmpty()
+                .flatMap { it.items }.distinctBy { it.key }
         }
     }
 
@@ -105,8 +107,10 @@ class AppleSearchViewModel : ViewModel() {
                         ?.sortedBy { if (it is ArtistItem) 0 else if (it is PlaylistItem || it is AlbumItem) 1 else 2 }
                         ?.firstOrNull()?.thumbnail
                     // ConcurrentHashMap rejects null; a category may have no artwork.
-                    if (url != null) artCache[key] = url
-                    _art.update { it + (key to url) }
+                    if (url != null) {
+                        artCache[key] = url
+                        _art.update { it + (key to url) }
+                    }
                 }
             } finally {
                 pending.remove(key)
@@ -149,6 +153,11 @@ fun AppleSearchBrowse(
         ) {
             item(key = "header", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
                 header()
+            }
+            if (categories?.isEmpty() == true) {
+                item(key = "retry_categories", span = { GridItemSpan(maxLineSpan) }) {
+                    com.convx.music.ui.screens.DiscoveryRetry { viewModel.refreshCategories() }
+                }
             }
             items(categories.orEmpty(), key = { it.key }, contentType = { "tile" }) { item ->
                 LaunchedEffect(item.key) { viewModel.loadArt(item) }

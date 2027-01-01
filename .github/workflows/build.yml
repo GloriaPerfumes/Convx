@@ -59,6 +59,9 @@ jobs:
         run: |
           ./gradlew assembleUniversalGmsDebug --no-configuration-cache --console=plain --warning-mode summary
 
+      - name: Test signed-in discovery and public fallback
+        run: ./gradlew :innertube:desktopTest --tests com.music.innertube.DiscoveryRequestTest --no-configuration-cache --console=plain
+
       - name: Test backup archive validation and rollback
         run: ./gradlew :app:testUniversalFossDebugUnitTest --tests com.convx.music.viewmodels.BackupArchiveEntryPolicyTest --tests com.convx.music.viewmodels.AtomicFileReplacementTest --no-configuration-cache --console=plain
 

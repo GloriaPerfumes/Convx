@@ -120,7 +120,11 @@ class InnerTube {
         }
     }
 
-    private fun HttpRequestBuilder.ytClient(client: YouTubeClient, setLogin: Boolean = false) {
+    private fun HttpRequestBuilder.ytClient(
+        client: YouTubeClient,
+        setLogin: Boolean = false,
+        requestVisitor: String? = visitorData,
+    ) {
         contentType(ContentType.Application.Json)
         headers {
             append("X-Goog-Api-Format-Version", "1")
@@ -128,7 +132,7 @@ class InnerTube {
             append("X-YouTube-Client-Version", client.clientVersion)
             append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE_MUSIC)
             append("Referer", YouTubeClient.REFERER_YOUTUBE_MUSIC)
-            visitorData?.let { append("X-Goog-Visitor-Id", it) }
+            requestVisitor?.let { append("X-Goog-Visitor-Id", it) }
             if (setLogin && client.loginSupported) {
                 cookie?.let { cookie ->
                     append("cookie", cookie)
@@ -286,15 +290,20 @@ class InnerTube {
         params: String? = null,
         continuation: String? = null,
         setLogin: Boolean = false,
+        publicOnly: Boolean = false,
     ) = withRetry {
+        // An optional public discovery request must never alter the shared session.
+        require(!setLogin || !publicOnly)
+        val signedIn = setLogin || (useLoginForBrowse && !publicOnly)
+        val visitor = if (publicOnly) null else visitorData
         httpClient.post("browse") {
-            ytClient(client, setLogin = setLogin || useLoginForBrowse)
+            ytClient(client, setLogin = signedIn, requestVisitor = visitor)
             setBody(
                 BrowseBody(
                     context = client.toContext(
                         locale,
-                        visitorData,
-                        if (setLogin || useLoginForBrowse) dataSyncId else null
+                        visitor,
+                        if (signedIn) dataSyncId else null
                     ),
                     browseId = browseId,
                     params = params,

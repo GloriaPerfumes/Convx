@@ -22,12 +22,14 @@ class MoodAndGenresViewModel : ViewModel() {
 
     /** Re-fetches the mood/genre list. Bound to the pull-to-refresh gesture. */
     fun refresh() {
+        if (moodAndGenres.value?.isEmpty() == true) moodAndGenres.value = null
         viewModelScope.launch {
             YouTube
                 .moodAndGenres()
                 .onSuccess {
                     moodAndGenres.value = it
                 }.onFailure {
+                    if (moodAndGenres.value == null) moodAndGenres.value = emptyList()
                     reportException(it)
                 }
         }
