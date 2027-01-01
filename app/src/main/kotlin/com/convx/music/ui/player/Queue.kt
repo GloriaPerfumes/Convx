@@ -843,6 +843,8 @@ fun Queue(
                             .size(CoilSize(thumbnailPx(48.dp), thumbnailPx(48.dp)))
                             .crossfade(false)
                             .build(),
+                        error = androidx.compose.ui.res.painterResource(R.drawable.thumbnail_fallback),
+                        fallback = androidx.compose.ui.res.painterResource(R.drawable.thumbnail_fallback),
                         contentDescription = null,
                         modifier = Modifier
                             .size(48.dp)

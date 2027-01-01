@@ -1297,6 +1297,8 @@ fun BottomSheetPlayer(
                                                 .size(CoilSize.ORIGINAL)
                                                 .crossfade(true)
                                                 .build(),
+                                            error = painterResource(R.drawable.thumbnail_fallback),
+                                            fallback = painterResource(R.drawable.thumbnail_fallback),
                                             contentDescription = null,
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
@@ -1815,6 +1817,7 @@ fun BottomSheetPlayer(
                                         contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
                                         placeholder = painterResource(R.drawable.thumbnail_fallback),
                                         error = painterResource(R.drawable.thumbnail_fallback),
+                                        fallback = painterResource(R.drawable.thumbnail_fallback),
                                         modifier = Modifier.fillMaxSize()
                                     )
 

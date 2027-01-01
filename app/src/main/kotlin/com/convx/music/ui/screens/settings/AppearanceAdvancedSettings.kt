@@ -441,7 +441,7 @@ fun AppearanceAdvancedSettings(
                 Spacer(modifier = Modifier.height(27.dp))
 
                 IosSettingsGroup(
-                    title = "Layout & behaviour",
+                    title = stringResource(R.string.glow_ui_189_layout_behaviour),
                     items = listOf(
                         IosSettingsItem(
                             icon = painterResource(R.drawable.tune),
@@ -479,7 +479,7 @@ fun AppearanceAdvancedSettings(
                 Spacer(modifier = Modifier.height(27.dp))
 
                 IosSettingsGroup(
-                    title = "Navigation tabs",
+                    title = stringResource(R.string.glow_ui_190_navigation_tabs),
                     items = optionalTabs.map { tab ->
                         val visible = tab.route !in hiddenTabs
                         IosSettingsItem(
@@ -496,7 +496,7 @@ fun AppearanceAdvancedSettings(
                 Spacer(modifier = Modifier.height(27.dp))
 
                 IosSettingsGroup(
-                    title = "Player",
+                    title = stringResource(R.string.glow_ui_002_player),
                     items = listOf(
                         IosSettingsItem(
                             icon = painterResource(R.drawable.hide_image),
@@ -582,7 +582,7 @@ fun AppearanceAdvancedSettings(
                 Spacer(modifier = Modifier.height(27.dp))
 
                 IosSettingsGroup(
-                    title = "Lyrics effects",
+                    title = stringResource(R.string.glow_ui_016_lyrics_effects),
                     items = listOf(
                         IosSettingsItem(
                             icon = painterResource(R.drawable.play),
@@ -614,7 +614,7 @@ fun AppearanceAdvancedSettings(
                 Spacer(modifier = Modifier.height(27.dp))
 
                 IosSettingsGroup(
-                    title = "Other",
+                    title = stringResource(R.string.glow_ui_191_other),
                     items = listOf(
                         IosSettingsItem(
                             icon = painterResource(R.drawable.tab),

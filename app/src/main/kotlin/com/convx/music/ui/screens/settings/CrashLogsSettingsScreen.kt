@@ -5,6 +5,8 @@
 
 package com.convx.music.ui.screens.settings
 
+import androidx.compose.ui.res.stringResource
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -50,11 +52,11 @@ fun CrashLogsSettingsScreen(navController: NavController) {
 
     SettingsPage(
         navController = navController,
-        title = "Crash report",
+        title = stringResource(R.string.glow_ui_105_crash_report),
         horizontalPadding = 16.dp,
     ) {
         Text(
-            text = "If Glow closes unexpectedly, its latest crash report appears here. You can copy or share it when asking for help.",
+            text = stringResource(R.string.glow_ui_209_if_glow_closes_unexpectedly_its_late),
             style = IosTheme.typography.body,
             color = IosTheme.colors.secondaryLabel,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -63,7 +65,7 @@ fun CrashLogsSettingsScreen(navController: NavController) {
 
         if (report == null) {
             Text(
-                text = "Checking for a report…",
+                text = stringResource(R.string.glow_ui_210_checking_for_a_report),
                 style = IosTheme.typography.body,
                 color = IosTheme.colors.secondaryLabel,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 16.dp),
@@ -73,23 +75,23 @@ fun CrashLogsSettingsScreen(navController: NavController) {
                 items = listOf(
                     IosSettingsItem(
                         icon = painterResource(R.drawable.info),
-                        title = { Text("No crash report yet") },
-                        description = { Text("A report will be saved here if the app closes unexpectedly.") },
+                        title = { Text(stringResource(R.string.glow_ui_179_no_crash_report_yet)) },
+                        description = { Text(stringResource(R.string.glow_ui_211_a_report_will_be_saved_here_if_the_a)) },
                     ),
                 ),
             )
         } else {
             IosSettingsGroup(
-                title = "Latest report",
+                title = stringResource(R.string.glow_ui_212_latest_report),
                 items = listOf(
                     IosSettingsItem(
                         icon = painterResource(R.drawable.content_copy),
-                        title = { Text("Copy report") },
+                        title = { Text(stringResource(R.string.glow_ui_180_copy_report)) },
                         onClick = { copyReport(context, report) },
                     ),
                     IosSettingsItem(
                         icon = painterResource(R.drawable.share),
-                        title = { Text("Share report") },
+                        title = { Text(stringResource(R.string.glow_ui_181_share_report)) },
                         onClick = { shareReport(context, report) },
                     ),
                 ),

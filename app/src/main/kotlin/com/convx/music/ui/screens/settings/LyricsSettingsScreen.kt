@@ -132,11 +132,11 @@ fun LyricsSettingsScreen(navController: NavController) {
                 ),
             ))
         }
-        IosSettingsGroup(title = "Lyrics sources", items = listOf(
+        IosSettingsGroup(title = stringResource(R.string.glow_ui_177_lyrics_sources), items = listOf(
             IosSettingsItem(
                 icon = painterResource(R.drawable.lyrics),
-                title = { Text("Provider order and availability") },
-                description = { Text("Drag to reorder sources and enable or disable each provider") },
+                title = { Text(stringResource(R.string.glow_ui_178_provider_order_and_availability)) },
+                description = { Text(stringResource(R.string.glow_ui_231_drag_to_reorder_sources_and_enable_o)) },
                 onClick = { navController.navigate("settings/content/advanced") },
             ),
         ))
@@ -146,13 +146,13 @@ fun LyricsSettingsScreen(navController: NavController) {
                 paxKey = it
                 credentials.edit().putString("paxsenix_api_key", it.trim()).apply()
             },
-            label = { Text("PaxSenix API key") },
-            supportingText = { Text("Used by PaxSenix Spotify and Musixmatch sources") },
+            label = { Text(stringResource(R.string.glow_ui_232_paxsenix_api_key)) },
+            supportingText = { Text(stringResource(R.string.glow_ui_233_used_by_paxsenix_spotify_and_musixma)) },
             singleLine = true,
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
         )
         IosSettingsGroup(
-            title = "Lyrics effects",
+            title = stringResource(R.string.glow_ui_016_lyrics_effects),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.lyrics),

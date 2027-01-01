@@ -238,7 +238,7 @@ fun ModuleDetailScreen(
         Spacer(Modifier.height(24.dp))
 
         Text(
-            text = "QUALITY SETTINGS",
+            text = stringResource(R.string.glow_ui_234_quality_settings),
             style = AppTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = AppTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp),
@@ -275,7 +275,7 @@ fun ModuleDetailScreen(
                     onDismissRequest = { qualityExpanded = false },
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Default") },
+                        text = { Text(stringResource(R.string.glow_ui_221_default)) },
                         onClick = {
                             updateModuleSetting("quality", "")
                             qualityExpanded = false
@@ -303,7 +303,7 @@ fun ModuleDetailScreen(
             Spacer(Modifier.height(16.dp))
 
             Text(
-                text = "Tidal Fallback Quality",
+                text = stringResource(R.string.glow_ui_235_tidal_fallback_quality),
                 style = AppTheme.typography.bodyMedium,
                 color = AppTheme.colorScheme.onSurfaceVariant,
             )
@@ -326,7 +326,7 @@ fun ModuleDetailScreen(
                     onDismissRequest = { tidalQualityExpanded = false },
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Default") },
+                        text = { Text(stringResource(R.string.glow_ui_221_default)) },
                         onClick = {
                             updateModuleSetting("tidalQuality", "")
                             tidalQualityExpanded = false

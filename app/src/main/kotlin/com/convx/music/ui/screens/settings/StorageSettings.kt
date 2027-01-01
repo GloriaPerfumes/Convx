@@ -272,7 +272,7 @@ fun StorageSettings(
         horizontalPadding = 16.dp,
     ) {
         IosSettingsGroup(
-            title = "Usage",
+            title = stringResource(R.string.glow_ui_251_usage),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.storage),

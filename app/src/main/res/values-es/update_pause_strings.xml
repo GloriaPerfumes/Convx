@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_updates_paused">Los avisos automáticos de actualización están pausados en esta versión.</string>
+</resources>

@@ -208,7 +208,7 @@ fun PrivacySettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "Screen security",
+            title = stringResource(R.string.glow_ui_246_screen_security),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.screenshot),

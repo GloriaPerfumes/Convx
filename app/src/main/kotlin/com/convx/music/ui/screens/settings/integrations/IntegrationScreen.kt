@@ -46,7 +46,7 @@ fun IntegrationScreen(
         horizontalPadding = 16.dp,
     ) {
         IntegrationCard(
-            title = "Services",
+            title = stringResource(R.string.glow_ui_094_services),
             items = listOf(
                 IntegrationCardItem(
                     icon = painterResource(R.drawable.discord),

@@ -171,7 +171,7 @@ fun ContentSettings(
         horizontalPadding = 16.dp,
     ) {
         IosSettingsGroup(
-            title = "Region & language",
+            title = stringResource(R.string.glow_ui_205_region_language),
             items = listOf(
                 IosSettingsItem(
                     icon = rememberVectorPainter(SfSymbols.Monochrome.SFGlobe),
@@ -195,7 +195,7 @@ fun ContentSettings(
                 ),
                 IosSettingsItem(
                     icon = rememberVectorPainter(SfSymbols.Monochrome.SFGlobeAsiaAustraliaFill),
-                    title = { Text("Suggestions Region") },
+                    title = { Text(stringResource(R.string.glow_ui_143_suggestions_region)) },
                     description = {
                         Text(
                             SuggestionRegionSlugToName.getOrElse(suggestionRegion) { "Global Charts" }
@@ -209,7 +209,7 @@ fun ContentSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "Filters & data",
+            title = stringResource(R.string.glow_ui_207_filters_data),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.explicit),
@@ -263,7 +263,7 @@ fun ContentSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "Home feed",
+            title = stringResource(R.string.glow_ui_208_home_feed),
             items = listOf(
                 IosSettingsItem(
                     icon = rememberVectorPainter(SfSymbols.Monochrome.SFShuffle),

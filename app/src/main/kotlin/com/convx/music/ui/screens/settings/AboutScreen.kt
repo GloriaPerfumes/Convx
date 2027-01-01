@@ -227,7 +227,7 @@ fun AboutScreen(
                 IosSettingsItem(
                     icon = rememberVectorPainter(SfSymbols.Monochrome.SFTextDocument),
                     title = { Text(stringResource(R.string.license)) },
-                    description = { Text("GPL-3.0 • Free Open Source Software") },
+                    description = { Text(stringResource(R.string.glow_ui_252_gpl_3_0_free_open_source_software)) },
                     onClick = { uriHandler.safeOpenUri(context, "https://github.com/cosmictaserdev-creator/Convx/blob/main/LICENSE") }
                 ),
             )

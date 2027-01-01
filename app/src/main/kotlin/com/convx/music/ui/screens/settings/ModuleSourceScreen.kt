@@ -177,7 +177,7 @@ fun ModuleSourceScreen(
 
             item {
                 Text(
-                    text = "SOURCES",
+                    text = stringResource(R.string.glow_ui_236_sources),
                     style = AppTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = AppTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 8.dp)
@@ -333,7 +333,7 @@ fun ModuleSourceScreen(
             if (enabledOrder.isNotEmpty()) {
                 item {
                     Text(
-                        text = "ENABLED — DRAG TO SET PRIORITY",
+                        text = stringResource(R.string.glow_ui_237_enabled_drag_to_set_priority),
                         style = AppTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         color = AppTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp)
@@ -354,7 +354,7 @@ fun ModuleSourceScreen(
             if (availableModules.isNotEmpty()) {
                 item {
                     Text(
-                        text = "AVAILABLE MODULES",
+                        text = stringResource(R.string.glow_ui_238_available_modules),
                         style = AppTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         color = AppTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp)
@@ -615,7 +615,7 @@ private fun ModuleItem(
                 if (module.isLossless) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "LOSSLESS",
+                        text = stringResource(R.string.glow_ui_239_lossless),
                         style = AppTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = AppTheme.colorScheme.primary,
                         modifier = Modifier

@@ -269,6 +269,8 @@ fun AppleMiniPlayer(
                     mediaMetadata?.let { metadata ->
                         AsyncImage(
                             model = metadata.thumbnailUrl,
+                            error = androidx.compose.ui.res.painterResource(R.drawable.thumbnail_fallback),
+                            fallback = androidx.compose.ui.res.painterResource(R.drawable.thumbnail_fallback),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
