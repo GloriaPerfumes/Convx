@@ -5,7 +5,6 @@
 
 package com.convx.music.ui.component
 
-import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,10 +30,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.convx.music.R
 import kotlin.math.PI
 import kotlin.math.hypot
@@ -49,35 +49,33 @@ import kotlin.math.sin
  *
  * The clock advances per frame, capped at [MAX_STEP_MS]: it runs while the app is still starting
  * up, and a wall-clock tween would skip the whole intro across one startup stall. A stall pauses
- * it instead. Skipped outright when the system animator scale is 0 (reduced motion).
+ * it instead. Glow's requested brand intro runs on its own frame clock rather than
+ * the system splash animation. The last reveal waits for the real app content.
  */
 @Composable
-fun ConvxIntro(onFinished: () -> Unit) {
-    val context = LocalContext.current
+fun ConvxIntro(contentReady: Boolean = true, onFinished: () -> Unit) {
     val view = LocalView.current
-    val reducedMotion = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
+    val ready = rememberUpdatedState(contentReady)
+    val completed = rememberUpdatedState(onFinished)
     val clock = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
-        if (!reducedMotion) {
-            var last = withFrameNanos { it }
-            while (clock.floatValue < TOTAL_MS) {
-                val now = withFrameNanos { it }
-                val before = clock.floatValue
-                val after = (before + ((now - last) / 1e6f).coerceAtMost(MAX_STEP_MS)).coerceAtMost(TOTAL_MS)
-                last = now
-                clock.floatValue = after
-                if (BEATS_MS.any { it in before..after && it != before }) {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                }
+        var last = withFrameNanos { it }
+        while (clock.floatValue < TOTAL_MS) {
+            val now = withFrameNanos { it }
+            val before = clock.floatValue
+            // Never draw the reveal over a not-yet-composed home screen.
+            val limit = if (ready.value) TOTAL_MS else REVEAL_START
+            val after = (before + ((now - last) / 1e6f).coerceIn(0f, MAX_STEP_MS)).coerceAtMost(limit)
+            last = now
+            clock.floatValue = after
+            if (BEATS_MS.any { it in before..after && it != before }) {
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             }
         }
-        onFinished()
+        completed.value()
     }
-    if (reducedMotion) return
 
-    // The monogram as a raw path in its 24x24 viewport, drawn under a canvas scale. A
+    // The supplied Gloria Perfumes logo as a raw path, drawn under a canvas scale. A
     // VectorPainter caches a bitmap at its draw size, and this glyph changes size every
     // frame (up to ~17x in the zoom) -- that re-rasterised into a fresh, eventually
     // multi-megapixel bitmap per frame, which is what made the intro stutter.
@@ -93,6 +91,7 @@ fun ConvxIntro(onFinished: () -> Unit) {
     Canvas(
         Modifier
             .fillMaxSize()
+            .zIndex(100f)
             // Swallow touches until the app is revealed.
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
     ) {
