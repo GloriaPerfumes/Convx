@@ -228,14 +228,14 @@ fun ContentAdvancedSettings(
                                 value = tempProxyUsername,
                                 onValueChange = { tempProxyUsername = it },
                                 label = { Text(stringResource(R.string.proxy_username)) },
-                                placeholder = { Text("username") },
+                                placeholder = { Text(stringResource(R.string.glow_ui_202_username)) },
                                 modifier = Modifier.fillMaxWidth()
                             )
                             OutlinedTextField(
                                 value = tempProxyPassword,
                                 onValueChange = { tempProxyPassword = it },
                                 label = { Text(stringResource(R.string.proxy_password)) },
-                                placeholder = { Text("password") },
+                                placeholder = { Text(stringResource(R.string.glow_ui_203_password)) },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -596,7 +596,7 @@ fun ContentAdvancedSettings(
         if (networkOnly) Spacer(modifier = Modifier.height(27.dp))
 
         if (!networkOnly) IosSettingsGroup(
-            title = "Lyrics sources",
+            title = stringResource(R.string.glow_ui_177_lyrics_sources),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.lyrics),
@@ -615,7 +615,7 @@ fun ContentAdvancedSettings(
         if (!networkOnly) Spacer(modifier = Modifier.height(27.dp))
 
         if (!networkOnly) IosSettingsGroup(
-            title = "Home & discovery",
+            title = stringResource(R.string.glow_ui_204_home_discovery),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.trending_up),

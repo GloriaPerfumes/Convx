@@ -134,10 +134,10 @@ fun AppIconScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            items(AppIcon.entries, key = { it.id }) { icon ->
+            items(listOf(AppIcon.DEFAULT), key = { it.id }) { icon ->
                 AppIconTile(
                     icon = icon,
-                    selected = icon == selected,
+                    selected = true,
                     onClick = { if (icon != selected) pending = icon },
                 )
             }

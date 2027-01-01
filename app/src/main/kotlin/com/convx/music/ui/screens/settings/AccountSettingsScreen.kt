@@ -107,7 +107,7 @@ fun AccountSettingsScreen(
     ) {
             // Account Profile Section
             IosSettingsGroup(
-                title = "YouTube Music",
+                title = stringResource(R.string.glow_ui_084_youtube_music),
                 items = listOf(
                     IosSettingsItem(
                         icon = if (isLoggedIn && !accountImageUrl.isNullOrBlank()) null else rememberVectorPainter(SfSymbols.Monochrome.SFRectanglePortraitAndArrowRight),

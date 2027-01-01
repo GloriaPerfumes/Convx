@@ -534,7 +534,7 @@
     <string name="backup_create_failed">No se pudo crear la copia de seguridad</string>
     <string name="restore_failed">No se pudo restaurar la copia de seguridad</string>
     <string name="discord_integration">Integración con Discord</string>
-    <string name="discord_information">Convx usa la biblioteca KizzyRPC para establecer el estado de tu cuenta de Discord. Esto utiliza la conexión Discord Gateway, que podría infringir los términos de servicio de Discord. Úsala bajo tu responsabilidad.\nConvx solo extrae tu token y almacena todo lo demás localmente.</string>
+    <string name="discord_information">Glow usa la biblioteca KizzyRPC para establecer el estado de tu cuenta de Discord. Esto utiliza la conexión Discord Gateway, que podría infringir los términos de servicio de Discord. Úsala bajo tu responsabilidad.\nConvx solo extrae tu token y almacena todo lo demás localmente.</string>
     <string name="dismiss">Desestimar</string>
     <string name="options">Opciones</string>
     <string name="preview">Vista previa</string>
@@ -594,9 +594,9 @@
     <string name="liquid_glass_puck_opacity">Opacidad del indicador de selección</string>
     <string name="liquid_glass_puck_opacity_desc">Intensidad de ese tinte en reposo. Desaparece al presionarlo.</string>
     <string name="app_icon">Ícono de la app</string>
-    <string name="app_icon_desc">Elige el ícono que Convx muestra en tu pantalla de inicio</string>
+    <string name="app_icon_desc">Elige el ícono que Glow muestra en tu pantalla de inicio</string>
     <string name="app_icon_change_warning">El ícono puede tardar unos segundos en actualizarse y algunos lanzadores quitan el acceso directo hasta que lo vuelvas a agregar.</string>
-    <string name="app_icon_white">Blanco</string>
+    <string name="app_icon_white">Glow</string>
     <string name="app_icon_azure">Azul celeste</string>
     <string name="app_icon_sky">Azul cielo</string>
     <string name="app_icon_teal">Verde azulado</string>
@@ -623,7 +623,7 @@
     <string name="preset_imported">Ajuste importado</string>
     <string name="preset_import_failed">El archivo no es un ajuste válido.</string>
     <string name="preset_import_too_large">El ajuste es demasiado grande para importarlo.</string>
-    <string name="preset_import_newer_version">El ajuste se creó con una versión más reciente de Convx.</string>
+    <string name="preset_import_newer_version">El ajuste se creó con una versión más reciente de Glow.</string>
     <string name="preset_category_colors">Colores</string>
     <string name="preset_category_layout">Diseño y tamaño</string>
     <string name="preset_category_font">Fuentes</string>
@@ -676,7 +676,7 @@
     <string name="player_icon_seek_thumb">Control de la barra de progreso</string>
     <string name="media_import_too_large">El archivo es demasiado grande.</string>
     <string name="media_import_unsupported">Solo se admiten imágenes PNG, JPEG, WebP y SVG.</string>
-    <string name="media_import_unsafe_svg">Ese SVG usa funciones que Convx no puede mostrar.</string>
+    <string name="media_import_unsafe_svg">Ese SVG usa funciones que Glow no puede mostrar.</string>
     <string name="media_import_corrupt">No se pudo leer la imagen.</string>
     <string name="media_import_too_many_pixels">La imagen es demasiado grande para decodificarla de forma segura.</string>
     <string name="media_import_io">No se pudo leer el archivo.</string>
@@ -688,8 +688,8 @@
     <string name="diy_rotation">Rotación</string>
     <string name="diy_size">Tamaño</string>
     <string name="local_permission_title">Permitir acceso a tu música</string>
-    <string name="local_permission_body">Convx necesita permiso para leer el audio de este dispositivo y crear tu biblioteca local. Nada sale de tu celular.</string>
-    <string name="local_permission_blocked_body">Se desactivó el acceso de Convx. Abre Configuración y permite Música y audio para ver la música de este dispositivo.</string>
+    <string name="local_permission_body">Glow necesita permiso para leer el audio de este dispositivo y crear tu biblioteca local. Nada sale de tu celular.</string>
+    <string name="local_permission_blocked_body">Se desactivó el acceso de Glow. Abre Configuración y permite Música y audio para ver la música de este dispositivo.</string>
     <string name="local_permission_allow">Permitir acceso</string>
     <string name="local_permission_open_settings">Abrir configuración</string>
     <string name="local_empty_title">No se encontró música</string>

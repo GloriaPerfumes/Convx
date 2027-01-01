@@ -287,13 +287,13 @@ fun rememberSettingsActionHandler(navController: NavController): (SettingsAction
 fun SettingsSheetHost(navController: NavController) {
     val close = { SettingsSheets.open = null }
     when (SettingsSheets.open) {
-        SettingsAction.PlayerDesign -> IosPageSheet("Player design", close) {
+        SettingsAction.PlayerDesign -> IosPageSheet(glowSettingsText("Player design"), close) {
             PlayerDesignSheetContent(onMoreOptions = {
                 close()
                 navController.navigate("settings/appearance/playertheme")
             })
         }
-        SettingsAction.LyricsStyle -> IosPageSheet("Lyrics style", close) { LyricsAnimationSheetContent() }
+        SettingsAction.LyricsStyle -> IosPageSheet(glowSettingsText("Lyrics style"), close) { LyricsAnimationSheetContent() }
         SettingsAction.AppleMusicImport -> AppleMusicImportDialogHost(
             navController = navController,
             onCloseSheet = { SettingsSheets.open = null },
@@ -306,7 +306,7 @@ fun SettingsSheetHost(navController: NavController) {
 @Composable
 fun SettingsHubScreen(navController: NavController, hub: SettingsHub) {
     val onAction = rememberSettingsActionHandler(navController)
-    SettingsPage(navController = navController, title = hub.title, horizontalPadding = 16.dp) {
+    SettingsPage(navController = navController, title = glowSettingsText(hub.title), horizontalPadding = 16.dp) {
         SettingsHubBody(hub, onAction)
     }
 }
@@ -329,7 +329,7 @@ fun SettingsLinkCard(
 ) {
     Column(Modifier.fillMaxWidth()) {
         if (title != null) Text(
-            title,
+            glowSettingsText(title),
             style = IosTheme.typography.footnote,
             fontWeight = FontWeight.SemiBold,
             color = IosTheme.colors.secondaryLabel,
@@ -375,9 +375,9 @@ fun SettingsLinkRow(link: SettingsLink, trailing: String?, selected: Boolean, on
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(link.title, style = IosTheme.typography.body, color = IosTheme.colors.label)
+            Text(glowSettingsText(link.title), style = IosTheme.typography.body, color = IosTheme.colors.label)
             if (link.subtitle != null) Text(
-                link.subtitle,
+                glowSettingsText(link.subtitle),
                 style = IosTheme.typography.footnote,
                 color = IosTheme.colors.secondaryLabel,
                 maxLines = 2,

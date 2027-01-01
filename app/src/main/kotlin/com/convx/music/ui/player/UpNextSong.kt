@@ -81,6 +81,8 @@ fun UpNextSong(
                 ) {
                     AsyncImage(
                         model = item.thumbnailUrl?.resize(96, 96),
+                        error = androidx.compose.ui.res.painterResource(R.drawable.thumbnail_fallback),
+                        fallback = androidx.compose.ui.res.painterResource(R.drawable.thumbnail_fallback),
                         contentDescription = null,
                         modifier = Modifier
                             .size(36.dp)

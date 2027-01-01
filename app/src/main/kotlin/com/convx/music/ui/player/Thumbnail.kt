@@ -1051,6 +1051,14 @@ internal fun ThumbnailImage(
         ) {
             val outgoingBitmap = outgoingUrl?.let { scaledBitmaps[scaledKeyFor(it)] }
             val currentBitmap = currentUrl?.let { scaledBitmaps[scaledKeyFor(it)] }
+            if (currentBitmap == null && outgoingBitmap == null) {
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.thumbnail_fallback),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             if (currentBitmap != null || outgoingBitmap != null) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val maxDisplacementPx = with(density) { RIPPLE_MAX_DISPLACEMENT.toPx() }
@@ -1100,6 +1108,8 @@ internal fun ThumbnailImage(
                 .diskCachePolicy(CachePolicy.ENABLED)
                 .networkCachePolicy(CachePolicy.ENABLED)
                 .build(),
+            error = painterResource(R.drawable.thumbnail_fallback),
+            fallback = painterResource(R.drawable.thumbnail_fallback),
             onError = onError@{
                 val fallback = nextThumbnailFallback(currentUrl) ?: return@onError
                 currentUrl = fallback

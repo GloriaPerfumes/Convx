@@ -187,6 +187,7 @@ class HomeViewModel(
         }
 
     val isRefreshing = MutableStateFlow(false)
+    val homeLoadFailed = MutableStateFlow(false)
     val isLoading = MutableStateFlow(false)
     val isRandomizing = MutableStateFlow(false)
 
@@ -740,29 +741,39 @@ class HomeViewModel(
         hideVideoSongs: Boolean,
         hideYoutubeShorts: Boolean,
     ) = coroutineScope {
+        homeLoadFailed.value = false
         val newReleases = async(Dispatchers.IO) {
             YouTube.home(browseId = NEW_RELEASES_BROWSE_ID).getOrNull()?.sections.orEmpty()
         }
         YouTube.home().onSuccess { page ->
             val seenTitles = mutableSetOf<String>()
-            val sections = (page.sections + newReleases.await()).mapNotNull { section ->
-                if (!seenTitles.add(section.title.lowercase())) return@mapNotNull null
+            fun filtered(input: List<HomePage.Section>) = input.mapNotNull { section ->
+                if (section.title.lowercase() in seenTitles) return@mapNotNull null
                 val filteredItems = filterHomeItems(
                     section.items,
                     hideExplicit,
                     hideVideoSongs,
                     hideYoutubeShorts,
                 )
-                if (filteredItems.isEmpty()) null else section.copy(items = filteredItems)
+                if (filteredItems.isEmpty()) return@mapNotNull null
+                seenTitles.add(section.title.lowercase())
+                section.copy(items = filteredItems)
             }
+            val sections = filtered(page.sections)
             val listenAgainTitle = context.getString(R.string.keep_listening)
             val listenAgainSection = sections.firstOrNull {
                 it.title.trim().equals(listenAgainTitle.trim(), ignoreCase = true) ||
                     it.title.trim().equals("Listen again", ignoreCase = true)
             }
             listenAgain.value = listenAgainSection
-            homePage.value = page.copy(sections = sections.filterNot { it == listenAgainSection })
+            // Paint Home immediately. A late supplemental shelf must not replace a
+            // refreshed page, a selected chip, or a continuation loaded in the meantime.
+            val first = page.copy(sections = sections.filterNot { it == listenAgainSection })
+            homePage.value = first
+            val extra = filtered(newReleases.await())
+            if (extra.isNotEmpty()) homePage.compareAndSet(first, first.copy(sections = first.sections + extra))
         }.onFailure {
+            homeLoadFailed.value = homePage.value == null
             newReleases.cancel()
             reportException(it)
         }
@@ -806,7 +817,8 @@ class HomeViewModel(
                 val hideExplicit = context.dataStore.get(HideExplicitKey, false)
                 val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false) || context.dataStore.get(DataSaverEnabledKey, false)
                 val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
-                val nextPage = YouTube.home(continuation).getOrElse {
+                val source = homePage.value?.takeIf { it.continuation == continuation } ?: return@launch
+                val nextPage = YouTube.nextHomePage(continuation, source.publicOnly).getOrElse {
                     reportException(it)
                     // The list remains near its end after a failed request. Clear the
                     // continuation so the scroll observer cannot hammer the same page.

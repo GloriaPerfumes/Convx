@@ -136,7 +136,6 @@ import com.convx.music.constants.IsFirstRunKey
 import com.convx.music.ui.theme.ConvxTheme
 import com.convx.music.ui.utils.safeOpenUri
 import com.convx.music.utils.dataStore
-import com.convx.music.utils.get
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
@@ -148,17 +147,32 @@ data class OnboardingPageInfo(
 
 class WelcomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        val isFirstRun = dataStore.get(IsFirstRunKey, true)
         val forceShow = intent.getBooleanExtra("FORCE_SHOW", false)
-
-        if (!isFirstRun && !forceShow) {
-            finishOnboarding()
-            return
+        var waitingForPreferences = true
+        splashScreen.setKeepOnScreenCondition { waitingForPreferences }
+        lifecycleScope.launch {
+            var handedOff = false
+            try {
+                // The initial preference read can hit disk on a cold start.
+                val showWelcome = forceShow || (dataStore.data.first()[IsFirstRunKey] ?: true)
+                if (showWelcome) {
+                    showOnboarding(forceShow)
+                } else {
+                    finishOnboarding()
+                    // Keep the routing activity from drawing an empty intermediate frame.
+                    // Android transfers its existing splash to the main activity.
+                    handedOff = true
+                }
+            } finally {
+                if (!handedOff) waitingForPreferences = false
+            }
         }
+    }
 
+    private fun showOnboarding(forceShow: Boolean) {
         enableEdgeToEdge()
         setContent {
             ConvxTheme {
@@ -182,9 +196,9 @@ class WelcomeActivity : ComponentActivity() {
     }
 
     private fun finishOnboarding() {
-        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_PLAY_INTRO, true))
+        startActivity(Intent(this, MainActivity::class.java))
         finish()
-        // The intro picks up from the black splash; a window slide would break the handoff.
+        // Keep the transition from the native splash to the main screen seamless.
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
     }
@@ -491,12 +505,12 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                     Spacer(modifier = Modifier.height(80.dp))
 
                     Text(
-                        text = "Join our",
+                        text = stringResource(com.convx.music.R.string.glow_join_our),
                         style = thinHeaderStyle,
                         color = AppTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Community",
+                        text = stringResource(com.convx.music.R.string.glow_community),
                         fontFamily = GoogleSansFlex,
                         fontWeight = FontWeight.Bold,
                         fontSize = 48.sp,
@@ -507,7 +521,7 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "Convx is open-source and depends on community support to grow. Your help makes a difference!",
+                        text = stringResource(com.convx.music.R.string.glow_upstream_credit),
                         style = AppTheme.typography.bodyLarge.copy(
                             fontFamily = GoogleSansFlex
                         ),
@@ -525,14 +539,14 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                             icon = rememberVectorPainter(Icons.Rounded.Star),
                             iconColor = Color(0xFFfff1a8),
                             iconTint = Color(0xFF8d6e00),
-                            title = "Star on GitHub",
-                            description = "Help us reach more people by starring our repository.",
+                            title = stringResource(com.convx.music.R.string.glow_star_github),
+                            description = stringResource(com.convx.music.R.string.glow_star_description),
                             shape = topCardShape,
                             control = {
                                 SymbolIcon(symbol = sf("chevron.right"), contentDescription = null, tint = AppTheme.colorScheme.onSurfaceVariant)
                             },
                             onClick = {
-                                uriHandler.safeOpenUri(context, "https://github.com/cosmictaserdev-creator/Convx")
+                                uriHandler.safeOpenUri(context, "https://github.com/GloriaPerfumes/Convx/tree/glow-rebranding")
                             }
                         )
 
@@ -542,8 +556,8 @@ fun WelcomePagerScreen(onFinished: () -> Unit) {
                             icon = rememberVectorPainter(SfSymbols.Monochrome.SFEllipsisBubble),
                             iconColor = Color(0xFF67d4ff),
                             iconTint = Color(0xFF004e5d),
-                            title = "Join Discord",
-                            description = "Get the latest updates and chat with the community.",
+                            title = stringResource(com.convx.music.R.string.glow_join_discord),
+                            description = stringResource(com.convx.music.R.string.glow_discord_description),
                             shape = bottomCardShape,
                             control = {
                                 SymbolIcon(symbol = sf("chevron.right"), contentDescription = null, tint = AppTheme.colorScheme.onSurfaceVariant)

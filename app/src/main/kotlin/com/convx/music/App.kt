@@ -11,6 +11,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import android.os.StrictMode
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -71,6 +72,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 class App : Application(), SingletonImageLoader.Factory {
 
     lateinit var applicationScope: CoroutineScope
+
+    private val startupStartedAt = SystemClock.elapsedRealtime()
+    private val startupReported = AtomicBoolean(false)
+
+    /** Debug-only timing of the first main pre-draw, excluding OS process startup. */
+    internal fun reportFirstMainPreDraw() {
+        if (BuildConfig.DEBUG && startupReported.compareAndSet(false, true)) {
+            Timber.tag("GlowStartup").i("Application to first main pre-draw: %d ms", SystemClock.elapsedRealtime() - startupStartedAt)
+        }
+    }
 
     private lateinit var networkRepository: ValueProvider<NetworkMusicRepository>
 

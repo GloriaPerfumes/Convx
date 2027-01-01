@@ -28,6 +28,7 @@ class ExploreViewModel(
     val database: MusicDatabase,
 ) : ViewModel() {
     // Seeded from the last fetch so a return visit paints immediately; a refresh then replaces it.
+    val loadFailed = MutableStateFlow(false)
     val explorePage = MutableStateFlow<ExplorePage?>(ExploreCache.page)
 
     /** Related items seeded from the most recently played track. */
@@ -48,6 +49,7 @@ class ExploreViewModel(
     }
 
     private suspend fun load() {
+        loadFailed.value = false
         YouTube
             .explore()
             .onSuccess { page ->
@@ -82,6 +84,7 @@ class ExploreViewModel(
                     )
                 explorePage.value?.let(ExploreCache::put)
             }.onFailure {
+                loadFailed.value = explorePage.value == null
                 reportException(it)
             }
     }

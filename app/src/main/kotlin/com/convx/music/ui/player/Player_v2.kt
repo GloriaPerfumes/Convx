@@ -722,7 +722,7 @@ private fun PlayerV2Content(
             { titleModifier, artistModifier, actionsModifier ->
         Column(modifier = Modifier.weight(1f)) {
             FadeSwapText(
-                textMetadata?.title ?: "Unknown",
+                textMetadata?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.unknown),
                 style = AppTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 22.sp, letterSpacing = (-0.43).sp),
                 color = adaptivePrimary,
                 fontWeight = FontWeight.SemiBold,
@@ -1030,7 +1030,9 @@ private fun PlayerV2Content(
                                                     .data(peekMetadata.thumbnailUrl?.resize(1200, 1200))
                                                     .size(CoilSize.ORIGINAL)
                                                     .build(),
-                                                contentDescription = "Cover Art",
+                                                contentDescription = stringResource(R.string.glow_ui_253_cover_art),
+                                                error = painterResource(R.drawable.thumbnail_fallback),
+                                                fallback = painterResource(R.drawable.thumbnail_fallback),
                                                 modifier = Modifier.fillMaxSize(),
                                                 contentScale = ContentScale.Crop
                                             )
@@ -1290,7 +1292,7 @@ private fun PlayerV2Content(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            textMetadata?.title ?: "Unknown",
+                                            textMetadata?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.unknown),
                                             style = AppTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 22.sp, letterSpacing = (-0.43).sp),
                                             color = adaptivePrimary,
                                             fontWeight = FontWeight.SemiBold,

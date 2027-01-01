@@ -151,7 +151,7 @@ fun PlayerAdvancedSettings(
         item(key = "player_advanced_settings_content") {
             Column {
                 IosSettingsGroup(
-                    title = "Audio engine",
+                    title = stringResource(R.string.glow_ui_240_audio_engine),
                     items = buildList {
                         add(IosSettingsItem(
                             icon = painterResource(R.drawable.graphic_eq),
@@ -292,7 +292,7 @@ fun PlayerAdvancedSettings(
                 Spacer(modifier = Modifier.height(27.dp))
 
                 IosSettingsGroup(
-                    title = "Queue rules",
+                    title = stringResource(R.string.glow_ui_241_queue_rules),
                     items = listOf(
                         IosSettingsItem(
                             icon = painterResource(R.drawable.playlist_add),
@@ -357,7 +357,7 @@ fun PlayerAdvancedSettings(
                 Spacer(modifier = Modifier.height(27.dp))
 
                 IosSettingsGroup(
-                    title = "Other",
+                    title = stringResource(R.string.glow_ui_191_other),
                     items = listOf(
                         IosSettingsItem(
                             icon = painterResource(R.drawable.clear_all),

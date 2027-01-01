@@ -324,7 +324,7 @@ fun GlassEffectSettings(
         Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Blur strength",
+                    text = stringResource(R.string.glow_ui_216_blur_strength),
                     style = AppTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -355,7 +355,7 @@ fun GlassEffectSettings(
         ) {
         Column {
         Text(
-            text = "Advanced glass controls",
+            text = stringResource(R.string.glow_ui_217_advanced_glass_controls),
             style = AppTheme.typography.titleMedium,
             color = AppTheme.colorScheme.secondary,
             modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
@@ -604,12 +604,12 @@ fun GlassEffectSettings(
         ) {
             Column {
             IosSettingsGroup(
-                title = "More controls",
+                title = stringResource(R.string.glow_ui_218_more_controls),
                 items = listOf(
                     IosSettingsItem(
                         icon = painterResource(R.drawable.tune),
-                        title = { Text("Advanced glass settings") },
-                        description = { Text("Style, color, highlights and per-component effects") },
+                        title = { Text(stringResource(R.string.glow_ui_176_advanced_glass_settings)) },
+                        description = { Text(stringResource(R.string.glow_ui_219_style_color_highlights_and_per_compo)) },
                         onClick = { navController.navigate("settings/appearance/liquidglass/advanced") },
                     ),
                 ),

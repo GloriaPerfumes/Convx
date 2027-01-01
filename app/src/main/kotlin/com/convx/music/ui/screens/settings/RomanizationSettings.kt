@@ -87,7 +87,7 @@ fun RomanizationSettings(
         horizontalPadding = 16.dp,
     ) {
         IosSettingsGroup(
-            title = "Romanization",
+            title = stringResource(R.string.glow_ui_022_romanization),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.lyrics),

@@ -148,6 +148,7 @@ fun ExploreScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     val coroutineScope = rememberCoroutineScope()
     val explorePage by exploreViewModel.explorePage.collectAsStateWithLifecycle()
+    val loadFailed by exploreViewModel.loadFailed.collectAsStateWithLifecycle()
     val recommended by exploreViewModel.recommendedForYou.collectAsStateWithLifecycle()
     val chartsPage by chartsViewModel.chartsPage.collectAsStateWithLifecycle()
     val art by tilesViewModel.art.collectAsStateWithLifecycle()
@@ -210,6 +211,9 @@ fun ExploreScreen(
             bottom = bottom + 16.dp,
         ),
     ) {
+        if (loadFailed && explorePage == null) {
+            item(key = "retry_explore") { DiscoveryRetry { exploreViewModel.refresh() } }
+        }
         if (hero.isNotEmpty()) {
             item(key = "hero", contentType = "hero") {
                 LazyRow(

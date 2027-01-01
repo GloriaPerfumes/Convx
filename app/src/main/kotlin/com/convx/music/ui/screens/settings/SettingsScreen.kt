@@ -51,11 +51,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -189,7 +191,7 @@ fun SettingsScreen(
                             .padding(horizontal = 24.dp, vertical = 24.dp),
                     ) {
                         Text(
-                            hub.title,
+                            glowSettingsText(hub.title),
                             style = IosTheme.typography.largeTitle,
                             color = IosTheme.colors.label,
                             modifier = Modifier.padding(start = 4.dp, top = 40.dp, bottom = 20.dp),
@@ -211,10 +213,12 @@ private data class SearchEntry(val link: SettingsLink, val category: String)
 @Composable
 private fun rememberSearchEntries(): List<SearchEntry> {
     val settings = getAllSearchableSettings()
-    return remember(settings) {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(settings, context, configuration) {
         val fromTree = SettingsHubs.all.flatMap { hub ->
-            listOf(SearchEntry(hub.asLink(), "Settings")) +
-                hub.groups.flatMap { g -> g.links.map { SearchEntry(it, hub.title) } }
+            listOf(SearchEntry(hub.asLink().localized(context), context.glowSettingsText("Settings"))) +
+                hub.groups.flatMap { g -> g.links.map { SearchEntry(it.localized(context), context.glowSettingsText(hub.title)) } }
         }
         val treeTitles = fromTree.map { it.link.title.lowercase() }.toSet()
         fromTree + settings.filter { it.title.lowercase() !in treeTitles }.map { s ->
@@ -249,7 +253,7 @@ private fun SearchResults(entries: List<SearchEntry>, query: String, onAction: (
     }
     if (hits.isEmpty()) {
         Text(
-            "No settings found for “${query.trim()}”",
+            stringResource(R.string.glow_ui_no_settings_found, query.trim()),
             style = IosTheme.typography.body,
             color = IosTheme.colors.secondaryLabel,
             textAlign = TextAlign.Center,
@@ -259,7 +263,7 @@ private fun SearchResults(entries: List<SearchEntry>, query: String, onAction: (
     }
     // Results keep their category so "Background" under Player reads differently from a home background.
     SettingsLinkCard(
-        title = "${hits.size} result${if (hits.size == 1) "" else "s"}",
+        title = pluralStringResource(R.plurals.glow_ui_result_count, hits.size, hits.size),
         links = hits.map { it.link.copy(subtitle = it.category + (it.link.subtitle?.let { s -> " · $s" } ?: "")) },
         onAction = onAction,
     )
@@ -317,14 +321,14 @@ private fun ProfileCard(accountName: String, accountImageUrl: String?, onClick: 
         )
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(
-                if (signedIn) accountName else "Sign in",
+                if (signedIn) accountName else stringResource(R.string.glow_ui_186_sign_in),
                 style = IosTheme.typography.title3,
                 fontWeight = FontWeight.SemiBold,
                 color = IosTheme.colors.label,
                 maxLines = 1,
             )
             Text(
-                if (signedIn) "YouTube Music, sync and more" else "YouTube Music, Spotify and more",
+                if (signedIn) stringResource(R.string.glow_ui_187_youtube_music_sync_and_more) else stringResource(R.string.glow_ui_188_youtube_music_spotify_and_more),
                 style = IosTheme.typography.footnote,
                 color = IosTheme.colors.secondaryLabel,
                 maxLines = 1,

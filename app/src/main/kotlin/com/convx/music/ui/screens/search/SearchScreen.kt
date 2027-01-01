@@ -363,6 +363,9 @@ fun ExploreTabContent(
             }
         }
 
+        if (moodAndGenresList?.isEmpty() == true) {
+            item { com.convx.music.ui.screens.DiscoveryRetry { viewModel.refresh() } }
+        }
         if (moodAndGenresList == null) {
             item {
                 Box(
@@ -394,11 +397,14 @@ fun AlbumsTabContent(
     val coroutineScope = rememberCoroutineScope()
     
     val explorePage by viewModel.explorePage.collectAsStateWithLifecycle()
+    val loadFailed by viewModel.loadFailed.collectAsStateWithLifecycle()
     val newReleaseAlbums = explorePage?.newReleaseAlbums
 
     val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
 
-    if (newReleaseAlbums == null) {
+    if (newReleaseAlbums == null && loadFailed) {
+        com.convx.music.ui.screens.DiscoveryRetry { viewModel.refresh() }
+    } else if (newReleaseAlbums == null) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center

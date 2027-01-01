@@ -163,7 +163,7 @@ fun FontSelectionScreen(
                     )
 
                     Text(
-                        text = "Expressive typeface is applied to display, headlines, and titles. Body copy and labels remain in the system font for maximum readability.",
+                        text = stringResource(R.string.glow_ui_215_expressive_typeface_is_applied_to_di),
                         style = AppTheme.typography.bodyMedium,
                         color = AppTheme.colorScheme.onSurfaceVariant
                     )

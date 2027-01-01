@@ -309,7 +309,7 @@ fun SpotifyScreen(
     state.errorMessage?.let { error ->
         DefaultDialog(
             onDismiss = { viewModel.dismissError() },
-            title = { Text("Error") },
+            title = { Text(stringResource(R.string.glow_ui_247_error)) },
             buttons = {
                 TextButton(onClick = { viewModel.dismissError() }) {
                     Text(stringResource(android.R.string.ok))
@@ -492,13 +492,13 @@ private fun SpotifyLoginSheet(
                 color = AppTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { if (webView?.canGoBack() == true) webView?.goBack() else onDismiss() }) { Text("Back") }
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = { if (webView?.canGoBack() == true) webView?.goBack() else onDismiss() }) { Text(stringResource(R.string.glow_ui_248_back)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.glow_ui_249_close)) }
             }
             if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             pageError?.let { message ->
                 Text(message, color = AppTheme.colorScheme.error)
-                TextButton(onClick = { pageError = null; webView?.reload() }) { Text("Retry") }
+                TextButton(onClick = { pageError = null; webView?.reload() }) { Text(stringResource(R.string.glow_ui_250_retry)) }
             }
             AndroidView(
                 modifier = Modifier

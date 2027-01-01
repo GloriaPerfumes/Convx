@@ -23,6 +23,7 @@ data class HomePage(
     val sections: List<Section>,
     val continuation: String? = null,
     val background: String? = null,
+    val publicOnly: Boolean = false,
 ) {
     data class Chip(
         val title: String,

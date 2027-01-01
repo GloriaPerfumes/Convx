@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ system-owned animation; never waits for completion to open the app. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/glow_splash_mark">
+    <target android:name="glow_mark" android:animation="@animator/glow_splash_pulse" />
+</animated-vector>

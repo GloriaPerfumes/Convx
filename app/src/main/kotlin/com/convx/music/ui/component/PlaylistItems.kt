@@ -123,6 +123,8 @@ fun PlaylistListItem(
             if (thumbnailOverrideUrl != null) {
                 AsyncImage(
                     model = thumbnailOverrideUrl,
+                    error = painterResource(R.drawable.thumbnail_fallback),
+                    fallback = painterResource(R.drawable.thumbnail_fallback),
                     onSuccess = com.convx.music.ui.utils.sharedArtworkImageListener(
                         com.convx.music.ui.utils.rememberArtworkSourceOwner(), thumbnailOverrideUrl,
                     ),
@@ -248,6 +250,8 @@ fun PlaylistGridItem(
             if (thumbnailOverrideUrl != null) {
                 AsyncImage(
                     model = thumbnailOverrideUrl,
+                    error = painterResource(R.drawable.thumbnail_fallback),
+                    fallback = painterResource(R.drawable.thumbnail_fallback),
                     onSuccess = com.convx.music.ui.utils.sharedArtworkImageListener(
                         com.convx.music.ui.utils.rememberArtworkSourceOwner(), thumbnailOverrideUrl,
                     ),
@@ -343,6 +347,7 @@ fun PlaylistThumbnail(
             contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
             placeholder = painterResource(R.drawable.thumbnail_fallback),
             error = painterResource(R.drawable.thumbnail_fallback),
+            fallback = painterResource(R.drawable.thumbnail_fallback),
             modifier = Modifier
                 .size(size)
                 .clip(shape)
@@ -373,6 +378,7 @@ fun PlaylistThumbnail(
                     contentScale = if (cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
                     placeholder = painterResource(R.drawable.thumbnail_fallback),
                     error = painterResource(R.drawable.thumbnail_fallback),
+                    fallback = painterResource(R.drawable.thumbnail_fallback),
                     modifier = Modifier
                         .align(alignment)
                         .size(size / 2)

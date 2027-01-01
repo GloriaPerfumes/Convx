@@ -17,19 +17,24 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
+import androidx.datastore.preferences.core.edit
 import com.convx.music.constants.AppLanguageKey
 import com.convx.music.constants.DisableScreenshotKey
+import com.convx.music.constants.IsFirstRunKey
 import com.convx.music.constants.SYSTEM_DEFAULT
 import com.convx.music.constants.StopMusicOnTaskClearKey
 import com.convx.music.db.MusicDatabase
@@ -41,15 +46,23 @@ import com.convx.music.playback.DownloadUtil
 import com.convx.music.playback.MusicService
 import com.convx.music.playback.PlaybackServiceConnector
 import com.convx.music.playback.PlayerConnection
+import com.convx.music.ui.component.ConvxIntro
+import com.convx.music.ui.ios.compat.AppTheme
+import com.convx.music.ui.ios.compat.Surface
+import com.convx.music.ui.theme.ConvxTheme
 import com.convx.music.utils.SyncUtils
+import com.convx.music.utils.cachedPreferenceSnapshot
 import com.convx.music.utils.dataStore
 import com.convx.music.utils.get
 import com.convx.music.utils.setAppLocale
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.util.Locale
+import timber.log.Timber
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
@@ -74,16 +87,32 @@ class MainActivity : ComponentActivity() {
     private var playerConnection by mutableStateOf<PlayerConnection?>(null)
     private var activityStarted = false
     private var pendingPlaybackBind: Runnable? = null
+    private var playbackBindingRequested = false
+    private var firstMainPreDraw = false
+    private var firstMainPreDrawRegistered = false
+    private var launcherContentCommitted = false
+    private var showPrincipalIntro by mutableStateOf(false)
+    // Null only while we read the first-run preference on a launcher entry.
+    private var needsOnboarding by mutableStateOf<Boolean?>(false)
 
     override fun onStart() {
         super.onStart()
         activityStarted = true
+        schedulePlaybackBindIfReady()
+    }
+
+    private fun schedulePlaybackBindIfReady() {
+        if (!activityStarted || needsOnboarding != false ||
+            playbackBindingRequested || pendingPlaybackBind != null
+        ) return
         if (MusicService.isRunning) {
             bindPlaybackService()
         } else {
+            // Keep cold playback startup from competing with the original brand animation.
+            if (showPrincipalIntro || (!firstMainPreDraw && intent.action == Intent.ACTION_MAIN)) return
             val bind = Runnable {
                 pendingPlaybackBind = null
-                if (activityStarted) bindPlaybackService()
+                if (activityStarted && needsOnboarding == false) bindPlaybackService()
             }
             pendingPlaybackBind = bind
             window.decorView.postDelayed(bind, 32L)
@@ -94,12 +123,14 @@ class MainActivity : ComponentActivity() {
         activityStarted = false
         pendingPlaybackBind?.let(window.decorView::removeCallbacks)
         pendingPlaybackBind = null
-        playbackServiceConnector.unbind(this)
+        if (playbackBindingRequested) playbackServiceConnector.unbind(this)
+        playbackBindingRequested = false
         super.onStop()
     }
 
     private fun bindPlaybackService() {
         // The service promotes itself when bound, so bind only while this activity is visible.
+        playbackBindingRequested = true
         playbackServiceConnector.bind(this, lifecycleScope) { connection ->
             playerConnection = connection
         }
@@ -126,8 +157,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Retain the intent until Compose's listener is ready to handle it.
-        pendingIntent = intent
+        if (intent.action == Intent.ACTION_MAIN) {
+            // Single-task launcher relaunches can reuse this activity instead of calling onCreate.
+            if (needsOnboarding == false) showPrincipalIntro = true
+        } else {
+            // External intents should reach the app without waiting for a decorative intro.
+            finishPrincipalIntro()
+            pendingIntent = intent
+        }
+    }
+
+    private fun finishPrincipalIntro() {
+        if (!showPrincipalIntro) return
+        showPrincipalIntro = false
+        schedulePlaybackBindIfReady()
     }
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -141,8 +184,32 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        val fromLauncher = intent.action == Intent.ACTION_MAIN
+        showPrincipalIntro = savedInstanceState == null &&
+            (fromLauncher || intent.getBooleanExtra(EXTRA_PLAY_INTRO, false))
+        if (showPrincipalIntro) {
+            // The system splash must disappear immediately behind our own canvas animation.
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
+        if (fromLauncher) {
+            // One launcher activity, including first run. No splash transfer to another window.
+            val cached = dataStore.cachedPreferenceSnapshot()
+            needsOnboarding = cached?.let { it[IsFirstRunKey] ?: true }
+            splashScreen.setKeepOnScreenCondition { !launcherContentCommitted }
+            if (needsOnboarding == null) {
+                lifecycleScope.launch {
+                    needsOnboarding = try {
+                        dataStore.data.first()[IsFirstRunKey] ?: true
+                    } catch (error: IOException) {
+                        Timber.w(error, "Unable to read first-run preference")
+                        true
+                    }
+                    schedulePlaybackBindIfReady()
+                }
+            }
+        }
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -179,33 +246,81 @@ class MainActivity : ComponentActivity() {
                 }
         }
 
-        // Cold launch from the launcher only (WelcomeActivity hands off with this extra);
-        // notification/deep-link opens go straight to the app.
-        val playIntro = savedInstanceState == null && intent.getBooleanExtra(EXTRA_PLAY_INTRO, false)
         setContent {
-            var showIntro by rememberSaveable { mutableStateOf(playIntro) }
-            Box(Modifier.fillMaxSize()) {
-                AppRootContent(
-                    activity = this@MainActivity,
-                    intentRouter = deepLinkRouter,
-                    playerConnection = playerConnection,
-                    database = ValueProvider { database },
-                    downloadUtil = ValueProvider { downloadUtil },
-                    syncUtils = ValueProvider { syncUtils },
-                    listenHistoryRepository = ValueProvider { listenHistoryRepository },
-                    listenHistorySettingsRepository = ValueProvider { listenHistorySettingsRepository },
-                    observePlaylists = observePlaylists,
-                )
-                if (showIntro) com.convx.music.ui.component.ConvxIntro(onFinished = { showIntro = false })
+            var contentAllowed by remember { mutableStateOf(!showPrincipalIntro) }
+            var contentReady by remember { mutableStateOf(false) }
+
+            // Give the inexpensive intro canvas its first frames before creating the home
+            // composition. The main UI then loads behind the animation as it always did.
+            LaunchedEffect(Unit) {
+                if (!contentAllowed) {
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    contentAllowed = true
+                }
             }
-        }
-        window.decorView.doOnPreDraw {
-            // A frame-clock callback runs before drawing. Post first, then wait for
-            // the queue to become idle so optional startup never competes for that frame.
-            window.decorView.post {
-                android.os.Looper.myQueue().addIdleHandler {
-                    (application as App).initializeAfterFirstDraw()
-                    false
+
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                if (contentAllowed) {
+                    when (needsOnboarding) {
+                        null -> Unit
+                        true -> ConvxTheme {
+                            Surface(
+                                modifier = Modifier.fillMaxSize(),
+                                color = AppTheme.colorScheme.background,
+                            ) {
+                                WelcomePagerScreen(onFinished = {
+                                    lifecycleScope.launch {
+                                        dataStore.edit { it[IsFirstRunKey] = false }
+                                        needsOnboarding = false
+                                        schedulePlaybackBindIfReady()
+                                    }
+                                })
+                            }
+                            SideEffect {
+                                contentReady = true
+                                launcherContentCommitted = true
+                            }
+                        }
+                        false -> Box(Modifier.fillMaxSize()) {
+                            AppRootContent(
+                                activity = this@MainActivity,
+                                intentRouter = deepLinkRouter,
+                                playerConnection = playerConnection,
+                                database = ValueProvider { database },
+                                downloadUtil = ValueProvider { downloadUtil },
+                                syncUtils = ValueProvider { syncUtils },
+                                listenHistoryRepository = ValueProvider { listenHistoryRepository },
+                                listenHistorySettingsRepository = ValueProvider { listenHistorySettingsRepository },
+                                observePlaylists = observePlaylists,
+                            )
+                            SideEffect {
+                                contentReady = true
+                                launcherContentCommitted = true
+                                if (!firstMainPreDrawRegistered) {
+                                    firstMainPreDrawRegistered = true
+                                    window.decorView.doOnPreDraw {
+                                        firstMainPreDraw = true
+                                        (application as App).reportFirstMainPreDraw()
+                                        schedulePlaybackBindIfReady()
+                                        window.decorView.post {
+                                            android.os.Looper.myQueue().addIdleHandler {
+                                                (application as App).initializeAfterFirstDraw()
+                                                false
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Restore the ORIGINAL branded circle, double pulse, ripples, spin and zoom.
+                // This is real app content, not the launcher/OEM-dependent Android splash icon.
+                if (showPrincipalIntro) {
+                    ConvxIntro(contentReady = contentReady, onFinished = ::finishPrincipalIntro)
+                    SideEffect { launcherContentCommitted = true }
                 }
             }
         }

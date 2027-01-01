@@ -344,7 +344,7 @@ fun AppearanceSettings(
         item(key = "all_appearance_settings") {
             Column {
         IosSettingsGroup(
-            title = "Theme & colors",
+            title = stringResource(R.string.glow_ui_047_theme_colors),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.palette),
@@ -369,7 +369,7 @@ fun AppearanceSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "App identity",
+            title = stringResource(R.string.glow_ui_192_app_identity),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.alphabet_cyrillic),
@@ -424,7 +424,7 @@ fun AppearanceSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "Display",
+            title = stringResource(R.string.glow_ui_193_display),
             items = buildList {
                 add(
                     IosSettingsItem(
@@ -446,7 +446,7 @@ fun AppearanceSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "Player & canvas",
+            title = stringResource(R.string.glow_ui_194_player_canvas),
             items = listOfNotNull(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.tune),
@@ -520,7 +520,7 @@ fun AppearanceSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "Lyrics layout",
+            title = stringResource(R.string.glow_ui_195_lyrics_layout),
             items = listOfNotNull(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.lyrics),
@@ -587,7 +587,7 @@ fun AppearanceSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         IosSettingsGroup(
-            title = "More",
+            title = stringResource(R.string.glow_ui_196_more),
             items = listOf(
                 IosSettingsItem(
                     icon = painterResource(R.drawable.nav_bar),
@@ -833,7 +833,7 @@ fun ColumnScope.LyricsAnimationSheetContent() {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Tap a style to preview and apply it",
+                    text = stringResource(R.string.glow_ui_197_tap_a_style_to_preview_and_apply_it),
                     style = IosTheme.typography.footnote,
                     color = IosTheme.colors.secondaryLabel,
                 )
