@@ -13,44 +13,37 @@ import androidx.core.content.FileProvider
 import com.convx.music.BuildConfig
 import timber.log.Timber
 import java.io.File
-import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Timber tree that mirrors every log line into a file under cacheDir, so a
- * debug build's full history (including onPlayerError detail lines) is
- * shareable from the app without adb. File rotates once it exceeds [MAX_FILE_BYTES].
+ * Debug Timber history is mirrored to a cache file for sharing without adb.
+ * Formatting, writes and rotation happen on a bounded worker.
  */
-class FileLoggingTree(private val logFile: File) : Timber.Tree() {
+class FileLoggingTree(logFile: File) : Timber.Tree() {
+
+    private val writer = DebugLogWriter(logFile)
+    // Only the serial writer thread uses this formatter.
+    private val timestampFormatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
 
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
-        try {
-            synchronized(this) {
-                val line = buildString {
-                    append(timestampFormatter.format(Date()))
-                    append(' ')
-                    append(levelName(priority))
-                    append('/')
-                    append(tag ?: "Timber")
-                    append(": ")
-                    append(message)
-                    if (t != null) {
-                        append('\n')
-                        append(Log.getStackTraceString(t))
-                    }
+        val loggedAt = System.currentTimeMillis()
+        writer.enqueue {
+            buildString {
+                append(timestampFormatter.format(Date(loggedAt)))
+                append(' ')
+                append(levelName(priority))
+                append('/')
+                append(tag ?: "Timber")
+                append(": ")
+                append(message)
+                if (t != null) {
                     append('\n')
+                    append(Log.getStackTraceString(t))
                 }
-                val old = File(logFile.parentFile, "${logFile.name}.old")
-                if (logFile.exists() && logFile.length() + line.length > MAX_FILE_BYTES) {
-                    old.delete()
-                    logFile.renameTo(old)
-                }
-                logFile.appendText(line)
+                append('\n')
             }
-        } catch (e: IOException) {
-            // Logging must never break the app
         }
     }
 
@@ -62,13 +55,6 @@ class FileLoggingTree(private val logFile: File) : Timber.Tree() {
         Log.ERROR -> "E"
         Log.ASSERT -> "A"
         else -> "?"
-    }
-
-    companion object {
-        private const val MAX_FILE_BYTES = 5 * 1024 * 1024
-
-        // Only touched inside the synchronized(log) block in log()
-        private val timestampFormatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
     }
 }
 
@@ -85,7 +71,8 @@ object DebugLogs {
         return File(dir, FILE_NAME)
     }
 
-    fun tree(context: Context): FileLoggingTree = FileLoggingTree(file(context))
+    fun tree(context: Context): FileLoggingTree =
+        FileLoggingTree(File(File(context.cacheDir, "logs"), FILE_NAME))
 
     private fun deviceHeader(context: Context): String = buildString {
         appendLine("Convx Debug Log")

@@ -195,6 +195,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         window.decorView.doOnPreDraw {
+            (application as App).reportFirstMainPreDraw()
             // A frame-clock callback runs before drawing. Post first, then wait for
             // the queue to become idle so optional startup never competes for that frame.
             window.decorView.post {
