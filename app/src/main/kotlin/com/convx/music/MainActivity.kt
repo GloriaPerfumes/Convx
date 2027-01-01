@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -179,11 +178,8 @@ class MainActivity : ComponentActivity() {
                 }
         }
 
-        // Cold launch from the launcher only (WelcomeActivity hands off with this extra);
-        // notification/deep-link opens go straight to the app.
-        val playIntro = savedInstanceState == null && intent.getBooleanExtra(EXTRA_PLAY_INTRO, false)
+        // The native splash shows the Glow logo; no second overlay delays interaction.
         setContent {
-            var showIntro by rememberSaveable { mutableStateOf(playIntro) }
             Box(Modifier.fillMaxSize()) {
                 AppRootContent(
                     activity = this@MainActivity,
@@ -196,7 +192,6 @@ class MainActivity : ComponentActivity() {
                     listenHistorySettingsRepository = ValueProvider { listenHistorySettingsRepository },
                     observePlaylists = observePlaylists,
                 )
-                if (showIntro) com.convx.music.ui.component.ConvxIntro(onFinished = { showIntro = false })
             }
         }
         window.decorView.doOnPreDraw {

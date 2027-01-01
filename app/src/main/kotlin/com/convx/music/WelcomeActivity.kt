@@ -136,7 +136,6 @@ import com.convx.music.constants.IsFirstRunKey
 import com.convx.music.ui.theme.ConvxTheme
 import com.convx.music.ui.utils.safeOpenUri
 import com.convx.music.utils.dataStore
-import com.convx.music.utils.get
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
@@ -148,17 +147,28 @@ data class OnboardingPageInfo(
 
 class WelcomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        val isFirstRun = dataStore.get(IsFirstRunKey, true)
         val forceShow = intent.getBooleanExtra("FORCE_SHOW", false)
-
-        if (!isFirstRun && !forceShow) {
-            finishOnboarding()
-            return
+        var waitingForPreferences = true
+        splashScreen.setKeepOnScreenCondition { waitingForPreferences }
+        lifecycleScope.launch {
+            try {
+                // The initial preference read can hit disk on a cold start.
+                val showWelcome = forceShow || (dataStore.data.first()[IsFirstRunKey] ?: true)
+                if (showWelcome) {
+                    showOnboarding(forceShow)
+                } else {
+                    finishOnboarding()
+                }
+            } finally {
+                waitingForPreferences = false
+            }
         }
+    }
 
+    private fun showOnboarding(forceShow: Boolean) {
         enableEdgeToEdge()
         setContent {
             ConvxTheme {
@@ -182,9 +192,9 @@ class WelcomeActivity : ComponentActivity() {
     }
 
     private fun finishOnboarding() {
-        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_PLAY_INTRO, true))
+        startActivity(Intent(this, MainActivity::class.java))
         finish()
-        // The intro picks up from the black splash; a window slide would break the handoff.
+        // Keep the transition from the native splash to the main screen seamless.
         @Suppress("DEPRECATION")
         overridePendingTransition(0, 0)
     }
