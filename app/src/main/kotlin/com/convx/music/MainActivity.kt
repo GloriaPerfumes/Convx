@@ -14,11 +14,10 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -27,8 +26,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
+import androidx.datastore.preferences.core.edit
 import com.convx.music.constants.AppLanguageKey
 import com.convx.music.constants.DisableScreenshotKey
+import com.convx.music.constants.IsFirstRunKey
 import com.convx.music.constants.SYSTEM_DEFAULT
 import com.convx.music.constants.StopMusicOnTaskClearKey
 import com.convx.music.db.MusicDatabase
@@ -40,15 +41,22 @@ import com.convx.music.playback.DownloadUtil
 import com.convx.music.playback.MusicService
 import com.convx.music.playback.PlaybackServiceConnector
 import com.convx.music.playback.PlayerConnection
+import com.convx.music.ui.ios.compat.AppTheme
+import com.convx.music.ui.ios.compat.Surface
+import com.convx.music.ui.theme.ConvxTheme
 import com.convx.music.utils.SyncUtils
+import com.convx.music.utils.cachedPreferenceSnapshot
 import com.convx.music.utils.dataStore
 import com.convx.music.utils.get
 import com.convx.music.utils.setAppLocale
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.util.Locale
+import timber.log.Timber
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
@@ -73,16 +81,31 @@ class MainActivity : ComponentActivity() {
     private var playerConnection by mutableStateOf<PlayerConnection?>(null)
     private var activityStarted = false
     private var pendingPlaybackBind: Runnable? = null
+    private var playbackBindingRequested = false
+    private var firstMainPreDraw = false
+    private var firstMainPreDrawRegistered = false
+    private var launcherContentCommitted = false
+    // Null only while we read the first-run preference on a launcher entry.
+    private var needsOnboarding by mutableStateOf<Boolean?>(false)
 
     override fun onStart() {
         super.onStart()
         activityStarted = true
+        schedulePlaybackBindIfReady()
+    }
+
+    private fun schedulePlaybackBindIfReady() {
+        if (!activityStarted || needsOnboarding != false ||
+            playbackBindingRequested || pendingPlaybackBind != null
+        ) return
         if (MusicService.isRunning) {
             bindPlaybackService()
         } else {
+            // Starting a cold service can compete for the first visible frame.
+            if (!firstMainPreDraw && intent.action == Intent.ACTION_MAIN) return
             val bind = Runnable {
                 pendingPlaybackBind = null
-                if (activityStarted) bindPlaybackService()
+                if (activityStarted && needsOnboarding == false) bindPlaybackService()
             }
             pendingPlaybackBind = bind
             window.decorView.postDelayed(bind, 32L)
@@ -93,12 +116,14 @@ class MainActivity : ComponentActivity() {
         activityStarted = false
         pendingPlaybackBind?.let(window.decorView::removeCallbacks)
         pendingPlaybackBind = null
-        playbackServiceConnector.unbind(this)
+        if (playbackBindingRequested) playbackServiceConnector.unbind(this)
+        playbackBindingRequested = false
         super.onStop()
     }
 
     private fun bindPlaybackService() {
         // The service promotes itself when bound, so bind only while this activity is visible.
+        playbackBindingRequested = true
         playbackServiceConnector.bind(this, lifecycleScope) { connection ->
             playerConnection = connection
         }
@@ -126,7 +151,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Retain the intent until Compose's listener is ready to handle it.
-        pendingIntent = intent
+        if (intent.action != Intent.ACTION_MAIN) pendingIntent = intent
     }
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -140,8 +165,27 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        val fromLauncher = intent.action == Intent.ACTION_MAIN
+        if (fromLauncher) {
+            // One launcher activity, including first run. No splash transfer to another window.
+            val cached = dataStore.cachedPreferenceSnapshot()
+            needsOnboarding = cached?.let { it[IsFirstRunKey] ?: true }
+            splashScreen.setKeepOnScreenCondition { !launcherContentCommitted }
+            if (needsOnboarding == null) {
+                lifecycleScope.launch {
+                    needsOnboarding = try {
+                        dataStore.data.first()[IsFirstRunKey] ?: true
+                    } catch (error: IOException) {
+                        Timber.w(error, "Unable to read first-run preference")
+                        true
+                    }
+                    schedulePlaybackBindIfReady()
+                }
+            }
+            if (savedInstanceState == null) splashScreen.installGlowExitAnimation()
+        }
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -178,30 +222,55 @@ class MainActivity : ComponentActivity() {
                 }
         }
 
-        // The native splash shows the Glow logo; no second overlay delays interaction.
         setContent {
-            Box(Modifier.fillMaxSize()) {
-                AppRootContent(
-                    activity = this@MainActivity,
-                    intentRouter = deepLinkRouter,
-                    playerConnection = playerConnection,
-                    database = ValueProvider { database },
-                    downloadUtil = ValueProvider { downloadUtil },
-                    syncUtils = ValueProvider { syncUtils },
-                    listenHistoryRepository = ValueProvider { listenHistoryRepository },
-                    listenHistorySettingsRepository = ValueProvider { listenHistorySettingsRepository },
-                    observePlaylists = observePlaylists,
-                )
-            }
-        }
-        window.decorView.doOnPreDraw {
-            (application as App).reportFirstMainPreDraw()
-            // A frame-clock callback runs before drawing. Post first, then wait for
-            // the queue to become idle so optional startup never competes for that frame.
-            window.decorView.post {
-                android.os.Looper.myQueue().addIdleHandler {
-                    (application as App).initializeAfterFirstDraw()
-                    false
+            when (needsOnboarding) {
+                null -> Box(Modifier.fillMaxSize()) // Covered by the native splash until preferences arrive.
+                true -> ConvxTheme {
+                    SideEffect { launcherContentCommitted = true }
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = AppTheme.colorScheme.background,
+                    ) {
+                        WelcomePagerScreen(onFinished = {
+                            lifecycleScope.launch {
+                                dataStore.edit { it[IsFirstRunKey] = false }
+                                needsOnboarding = false
+                                schedulePlaybackBindIfReady()
+                            }
+                        })
+                    }
+                }
+                false -> Box(Modifier.fillMaxSize()) {
+                    AppRootContent(
+                        activity = this@MainActivity,
+                        intentRouter = deepLinkRouter,
+                        playerConnection = playerConnection,
+                        database = ValueProvider { database },
+                        downloadUtil = ValueProvider { downloadUtil },
+                        syncUtils = ValueProvider { syncUtils },
+                        listenHistoryRepository = ValueProvider { listenHistoryRepository },
+                        listenHistorySettingsRepository = ValueProvider { listenHistorySettingsRepository },
+                        observePlaylists = observePlaylists,
+                    )
+                    SideEffect {
+                        launcherContentCommitted = true
+                        // Register only when the actual main UI is composed, not while waiting for
+                        // a preference or showing the first-run welcome screen.
+                        if (!firstMainPreDrawRegistered) {
+                            firstMainPreDrawRegistered = true
+                            window.decorView.doOnPreDraw {
+                                firstMainPreDraw = true
+                                (application as App).reportFirstMainPreDraw()
+                                schedulePlaybackBindIfReady()
+                                window.decorView.post {
+                                    android.os.Looper.myQueue().addIdleHandler {
+                                        (application as App).initializeAfterFirstDraw()
+                                        false
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
