@@ -154,6 +154,7 @@ class WelcomeActivity : ComponentActivity() {
         var waitingForPreferences = true
         splashScreen.setKeepOnScreenCondition { waitingForPreferences }
         lifecycleScope.launch {
+            var handedOff = false
             try {
                 // The initial preference read can hit disk on a cold start.
                 val showWelcome = forceShow || (dataStore.data.first()[IsFirstRunKey] ?: true)
@@ -161,9 +162,12 @@ class WelcomeActivity : ComponentActivity() {
                     showOnboarding(forceShow)
                 } else {
                     finishOnboarding()
+                    // Keep the routing activity from drawing an empty intermediate frame.
+                    // Android transfers its existing splash to the main activity.
+                    handedOff = true
                 }
             } finally {
-                waitingForPreferences = false
+                if (!handedOff) waitingForPreferences = false
             }
         }
     }
